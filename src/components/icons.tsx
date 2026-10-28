@@ -167,3 +167,13 @@ export function MoreIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function MicIcon(props: IconProps) {
+  return (
+    <svg {...icon(props)}>
+      <rect x="9" y="3.5" width="6" height="10" rx="3" />
+      <path d="M6.5 11a5.5 5.5 0 0 0 11 0" />
+      <path d="M12 16.5V20" />
+    </svg>
+  );
+}
