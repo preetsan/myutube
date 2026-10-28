@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f0f0f;
+  color-scheme: light only;
+}
+
+@theme inline {
+  --color-background: #ffffff;
+  --color-foreground: #0f0f0f;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #ffffff;
+    --foreground: #0f0f0f;
+    color-scheme: light only;
+  }
+}
+
+html,
+body {
+  background: #ffffff;
+  color: #0f0f0f;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

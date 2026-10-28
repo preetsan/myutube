@@ -1,0 +1,190 @@
+"use client";
+
+import Image from "next/image";
+import { useMemo, useState } from "react";
+
+import {
+  ChevronRightIcon,
+  MoreIcon,
+  PlayIcon,
+  VerifiedIcon,
+} from "@/components/icons";
+import {
+  CATEGORIES,
+  SHORTS,
+  VIDEOS,
+  filterVideos,
+  getChannel,
+  type Category,
+} from "@/lib/catalog";
+
+export function HomeFeed() {
+  const [category, setCategory] = useState<Category>("All");
+
+  const videos = useMemo(() => filterVideos(VIDEOS, category), [category]);
+  const shorts = useMemo(() => filterVideos(SHORTS, category), [category]);
+  const showShorts = category === "All" || category === "Shorts" || shorts.length > 0;
+
+  return (
+    <main className="mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-6">
+      <div className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
+        <div className="flex min-w-max gap-2">
+          {CATEGORIES.map((item) => {
+            const selected = item === category;
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setCategory(item)}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                  selected
+                    ? "bg-zinc-900 text-white"
+                    : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
+                }`}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {videos.length > 0 ? (
+        <section aria-label="Recommended videos">
+          <ul className="grid gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+            {videos.map((video) => {
+              const channel = getChannel(video.channelId);
+              return (
+                <li key={video.id}>
+                  <article className="group">
+                    <a href={`#${video.id}`} className="block">
+                      <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-200">
+                        <Image
+                          src={video.thumbnail}
+                          alt={video.thumbnailAlt}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                          unoptimized
+                          className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                        />
+                        {video.overlay ? (
+                          <span className="absolute right-4 top-6 rotate-6 text-2xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]">
+                            {video.overlay}
+                          </span>
+                        ) : null}
+                        {video.live ? (
+                          <span className="absolute bottom-2 left-2 rounded bg-[#cc0000] px-1.5 py-0.5 text-[11px] font-semibold uppercase text-white">
+                            Live
+                          </span>
+                        ) : (
+                          <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium text-white">
+                            {video.duration}
+                          </span>
+                        )}
+                      </div>
+                    </a>
+                    <div className="mt-3 flex gap-3">
+                      <span className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-zinc-200">
+                        <Image
+                          src={channel.avatar}
+                          alt=""
+                          fill
+                          sizes="36px"
+                          unoptimized
+                          className="object-cover"
+                        />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start gap-2">
+                          <h2 className="line-clamp-2 text-[15px] font-semibold leading-5 text-zinc-900">
+                            <a href={`#${video.id}`}>{video.title}</a>
+                          </h2>
+                          <button
+                            type="button"
+                            className="grid size-8 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100"
+                            aria-label={`More actions for ${video.title}`}
+                          >
+                            <MoreIcon className="size-5" />
+                          </button>
+                        </div>
+                        <p className="mt-1 flex items-center gap-1 text-sm text-zinc-600">
+                          {channel.name}
+                          {channel.verified ? (
+                            <VerifiedIcon className="size-3.5 text-zinc-400" />
+                          ) : null}
+                        </p>
+                        <p className="text-sm text-zinc-600">
+                          {video.views} · {video.uploadedAgo}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : category !== "Shorts" ? (
+        <p className="rounded-2xl bg-zinc-50 px-4 py-10 text-center text-sm text-zinc-600">
+          No long-form videos in {category} yet. Try another vibe.
+        </p>
+      ) : null}
+
+      {showShorts && shorts.length > 0 ? (
+        <section
+          id="cat-shorts"
+          className="mt-10 scroll-mt-20"
+          aria-labelledby="shorts-heading"
+        >
+          <div className="mb-4 flex items-center justify-between">
+            <h2
+              id="shorts-heading"
+              className="flex items-center gap-2 text-lg font-bold text-[#ff2d87]"
+            >
+              <PlayIcon className="size-5" />
+              Cat Shorts
+            </h2>
+            <a
+              href="#cat-shorts"
+              className="inline-flex items-center gap-0.5 text-sm font-medium text-sky-600 hover:text-sky-700"
+            >
+              See more
+              <ChevronRightIcon className="size-4" />
+            </a>
+          </div>
+          <ul className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
+            {shorts.map((short) => (
+              <li key={short.id} className="w-[150px] shrink-0 sm:w-[168px]">
+                <a href={`#${short.id}`} className="group block">
+                  <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-zinc-200">
+                    <Image
+                      src={short.thumbnail}
+                      alt={short.thumbnailAlt}
+                      fill
+                      sizes="168px"
+                      unoptimized
+                      className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                    />
+                    <span className="absolute left-2 top-2 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-white">
+                      {short.duration}
+                    </span>
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-8 text-xs font-medium text-white">
+                      <span className="mb-1 inline-flex items-center gap-1 opacity-90">
+                        <PlayIcon className="size-3" />
+                        {short.views}
+                      </span>
+                      <span className="block truncate text-sm font-semibold">
+                        {short.title}
+                      </span>
+                    </span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </main>
+  );
+}
