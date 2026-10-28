@@ -18,7 +18,7 @@ export default function Error({
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">
         Something went wrong
       </h1>
-      <p className="mt-3 text-zinc-600">
+      <p className="mt-3 text-zinc-600 dark:text-zinc-400">
         An unexpected error occurred. Try again, or come back later.
       </p>
       <button
