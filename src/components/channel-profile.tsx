@@ -9,7 +9,7 @@ function VideoTile({ video }: { video: Video }) {
   return (
     <article>
       <Link href={`/watch/${video.id}`} className="block">
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-zinc-200">
+        <div className="relative aspect-video overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
           <Image
             src={video.thumbnail}
             alt={video.thumbnailAlt}
@@ -22,10 +22,10 @@ function VideoTile({ video }: { video: Video }) {
             {video.duration}
           </span>
         </div>
-        <h3 className="mt-2 line-clamp-2 text-sm font-semibold text-zinc-900">
+        <h3 className="mt-2 line-clamp-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           {video.title}
         </h3>
-        <p className="mt-1 text-xs text-zinc-600">
+        <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
           {video.views} · {video.uploadedAgo}
         </p>
       </Link>
@@ -43,8 +43,8 @@ export function ChannelProfile({
   shorts: Video[];
 }) {
   return (
-    <main className="bg-white pb-10 text-zinc-900">
-      <div className="relative h-36 w-full overflow-hidden bg-zinc-200 sm:h-48 lg:h-56">
+    <main className="bg-background pb-10 text-foreground">
+      <div className="relative h-36 w-full overflow-hidden bg-zinc-200 sm:h-48 lg:h-56 dark:bg-zinc-800">
         <Image
           src={channel.banner}
           alt=""
@@ -58,7 +58,7 @@ export function ChannelProfile({
 
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end">
-          <div className="relative size-24 overflow-hidden rounded-full border-4 border-white bg-zinc-200 sm:size-32">
+          <div className="relative size-24 overflow-hidden rounded-full border-4 border-white bg-zinc-200 sm:size-32 dark:border-[#0f0f0f] dark:bg-zinc-700">
             <Image
               src={channel.avatar}
               alt=""
@@ -75,15 +75,17 @@ export function ChannelProfile({
                 <VerifiedIcon className="size-5 text-zinc-400" />
               ) : null}
             </h1>
-            <p className="mt-1 text-sm text-zinc-600">
+            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
               {channel.handle} · {channel.subscribers} · {channel.videoCount}
             </p>
-            <p className="mt-1 text-sm text-zinc-700">{channel.tagline}</p>
+            <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+              {channel.tagline}
+            </p>
           </div>
           {channel.owned ? (
             <Link
               href="/subscriptions"
-              className="h-9 rounded-full bg-zinc-100 px-5 text-sm font-semibold leading-9 text-zinc-800 hover:bg-zinc-200"
+              className="h-9 rounded-full bg-zinc-100 px-5 text-sm font-semibold leading-9 text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
             >
               Manage channel
             </Link>
@@ -95,14 +97,23 @@ export function ChannelProfile({
           )}
         </div>
 
-        <nav className="mt-6 flex gap-6 border-b border-zinc-200 text-sm font-medium">
-          <a href="#videos" className="border-b-2 border-zinc-900 pb-3 text-zinc-900">
+        <nav className="mt-6 flex gap-6 border-b border-zinc-200 text-sm font-medium dark:border-zinc-800">
+          <a
+            href="#videos"
+            className="border-b-2 border-zinc-900 pb-3 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
+          >
             Videos
           </a>
-          <a href="#shorts" className="pb-3 text-zinc-500 hover:text-zinc-900">
+          <a
+            href="#shorts"
+            className="pb-3 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >
             Shorts
           </a>
-          <a href="#about" className="pb-3 text-zinc-500 hover:text-zinc-900">
+          <a
+            href="#about"
+            className="pb-3 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >
             About
           </a>
         </nav>
@@ -118,7 +129,7 @@ export function ChannelProfile({
               ))}
             </ul>
           ) : (
-            <p className="rounded-2xl bg-zinc-50 px-4 py-8 text-sm text-zinc-600">
+            <p className="rounded-2xl bg-zinc-50 px-4 py-8 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
               {channel.name} has not posted a long-form video yet. Check Shorts
               below, or browse other cat channels.
             </p>
@@ -132,7 +143,7 @@ export function ChannelProfile({
               {shorts.map((short) => (
                 <li key={short.id} className="w-[140px] shrink-0">
                   <Link href={`/watch/${short.id}`} className="block">
-                    <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-200">
+                    <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
                       <Image
                         src={short.thumbnail}
                         alt={short.thumbnailAlt}
@@ -150,13 +161,15 @@ export function ChannelProfile({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-zinc-500">No shorts on this channel yet.</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              No shorts on this channel yet.
+            </p>
           )}
         </section>
 
         <section id="about" className="scroll-mt-24 pt-10">
           <h2 className="mb-3 text-lg font-semibold">About</h2>
-          <p className="max-w-2xl text-sm leading-6 text-zinc-600">
+          <p className="max-w-2xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
             {channel.tagline}. {channel.name} is a cat channel on myutube with{" "}
             {channel.subscribers.toLowerCase()} and {channel.videoCount}.
           </p>

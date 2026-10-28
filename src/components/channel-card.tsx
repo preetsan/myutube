@@ -19,10 +19,10 @@ export function ChannelCard({
   compact?: boolean;
 }) {
   return (
-    <article className="flex items-center gap-3 rounded-2xl bg-zinc-100 px-3 py-3">
+    <article className="flex items-center gap-3 rounded-2xl bg-zinc-100 px-3 py-3 dark:bg-zinc-800">
       <Link
         href={`/channel/${channel.id}`}
-        className="relative size-12 shrink-0 overflow-hidden rounded-full bg-zinc-200 sm:size-14"
+        className="relative size-12 shrink-0 overflow-hidden rounded-full bg-zinc-200 sm:size-14 dark:bg-zinc-700"
       >
         <Image
           src={channel.avatar}
@@ -36,11 +36,11 @@ export function ChannelCard({
       <div className="min-w-0 flex-1">
         <Link
           href={`/channel/${channel.id}`}
-          className="block truncate text-sm font-semibold text-zinc-900"
+          className="block truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100"
         >
           {channel.name}
         </Link>
-        <p className="mt-0.5 line-clamp-2 text-xs text-zinc-600">
+        <p className="mt-0.5 line-clamp-2 text-xs text-zinc-600 dark:text-zinc-400">
           {channel.tagline}
           {compact ? null : (
             <>
@@ -50,7 +50,9 @@ export function ChannelCard({
           )}
         </p>
         {compact ? (
-          <p className="mt-0.5 text-xs text-zinc-500">{statsLine(channel)}</p>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            {statsLine(channel)}
+          </p>
         ) : null}
         <Link
           href={`/channel/${channel.id}`}
@@ -67,9 +69,9 @@ export function OwnedChannelCard({ channel }: { channel: Channel }) {
   return (
     <Link
       href={`/channel/${channel.id}`}
-      className="inline-flex max-w-full items-center gap-3 rounded-2xl bg-zinc-100 px-3 py-2.5"
+      className="inline-flex max-w-full items-center gap-3 rounded-2xl bg-zinc-100 px-3 py-2.5 dark:bg-zinc-800"
     >
-      <span className="relative size-11 overflow-hidden rounded-full bg-zinc-200">
+      <span className="relative size-11 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
         <Image
           src={channel.avatar}
           alt=""
@@ -80,10 +82,10 @@ export function OwnedChannelCard({ channel }: { channel: Channel }) {
         />
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold text-zinc-900">
+        <span className="block truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
           {channel.name}
         </span>
-        <span className="text-xs text-zinc-600">
+        <span className="text-xs text-zinc-600 dark:text-zinc-400">
           {channel.subscriberCount} Subscribers
         </span>
       </span>

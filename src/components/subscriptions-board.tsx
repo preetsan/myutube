@@ -68,7 +68,7 @@ export function SubscriptionsBoard({ query }: { query: string }) {
   );
 
   return (
-    <main className="bg-white px-4 py-6 text-zinc-900 sm:px-6 lg:px-8">
+    <main className="bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Subscriptions</h1>
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
@@ -82,8 +82,8 @@ export function SubscriptionsBoard({ query }: { query: string }) {
                 onClick={() => setFilter(item)}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ${
                   selected
-                    ? "bg-zinc-900 text-white"
-                    : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                    : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                 }`}
               >
                 {item}
@@ -94,7 +94,7 @@ export function SubscriptionsBoard({ query }: { query: string }) {
       </div>
 
       {filter === "Manage" ? (
-        <p className="mb-6 rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
+        <p className="mb-6 rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           Choose a channel card to open it. Unfollow is coming later — for now
           this is a browse view of your cat channels.
         </p>
@@ -107,7 +107,9 @@ export function SubscriptionsBoard({ query }: { query: string }) {
         {owned.length > 0 ? (
           <OwnedChannelCard channel={owned[0]} />
         ) : (
-          <p className="text-sm text-zinc-500">No matching channels.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            No matching channels.
+          </p>
         )}
       </section>
 
@@ -125,7 +127,9 @@ export function SubscriptionsBoard({ query }: { query: string }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-zinc-500">No subscriptions match that search.</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              No subscriptions match that search.
+            </p>
           )}
         </section>
 

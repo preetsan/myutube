@@ -36,9 +36,9 @@ export default async function WatchRoute({
 
   if (!video) {
     return (
-      <main className="bg-white px-6 py-16 text-zinc-900">
+      <main className="bg-background px-6 py-16 text-foreground">
         <h1 className="text-2xl font-semibold tracking-tight">Video not found</h1>
-        <p className="mt-3 text-zinc-600">
+        <p className="mt-3 text-zinc-600 dark:text-zinc-400">
           That clip is not on myutube. Head home to pick another cat video.
         </p>
         <Link

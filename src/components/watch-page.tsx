@@ -18,11 +18,11 @@ export function WatchPage({
   const isShort = video.categories.includes("Shorts");
 
   return (
-    <main className="bg-white px-4 py-6 text-zinc-900 sm:px-6 lg:px-8">
+    <main className="bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-[1600px] gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section>
           <div
-            className={`relative overflow-hidden rounded-2xl bg-zinc-100 ${
+            className={`relative overflow-hidden rounded-2xl bg-zinc-100 dark:bg-zinc-800 ${
               isShort ? "mx-auto aspect-[9/16] max-h-[70vh] max-w-sm" : "aspect-video"
             }`}
           >
@@ -60,7 +60,7 @@ export function WatchPage({
               href={`/channel/${channel.id}`}
               className="flex min-w-0 items-center gap-3"
             >
-              <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-zinc-200">
+              <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
                 <Image
                   src={channel.avatar}
                   alt=""
@@ -77,7 +77,7 @@ export function WatchPage({
                     <VerifiedIcon className="size-4 text-zinc-400" />
                   ) : null}
                 </span>
-                <span className="text-sm text-zinc-600">
+                <span className="text-sm text-zinc-600 dark:text-zinc-400">
                   {channel.subscribers}
                 </span>
               </span>
@@ -90,8 +90,8 @@ export function WatchPage({
             )}
           </div>
 
-          <div className="mt-4 rounded-2xl bg-zinc-100 px-4 py-3 text-sm text-zinc-700">
-            <p className="font-medium text-zinc-900">
+          <div className="mt-4 rounded-2xl bg-zinc-100 px-4 py-3 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+            <p className="font-medium text-zinc-900 dark:text-zinc-100">
               {video.views} · {video.uploadedAgo}
             </p>
             <p className="mt-2 leading-6">{video.thumbnailAlt}</p>
@@ -99,7 +99,7 @@ export function WatchPage({
         </section>
 
         <aside aria-label="Related videos">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-700">
+          <h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
             More cat videos
           </h2>
           <ul className="space-y-3">
@@ -108,7 +108,7 @@ export function WatchPage({
               return (
                 <li key={item.id}>
                   <Link href={`/watch/${item.id}`} className="flex gap-3">
-                    <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
+                    <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
                       <Image
                         src={item.thumbnail}
                         alt={item.thumbnailAlt}
@@ -122,10 +122,10 @@ export function WatchPage({
                       </span>
                     </span>
                     <span className="min-w-0">
-                      <span className="line-clamp-2 text-sm font-semibold text-zinc-900">
+                      <span className="line-clamp-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                         {item.title}
                       </span>
-                      <span className="mt-1 block text-xs text-zinc-600">
+                      <span className="mt-1 block text-xs text-zinc-600 dark:text-zinc-400">
                         {itemChannel.name}
                       </span>
                       <span className="block text-xs text-zinc-500">

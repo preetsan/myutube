@@ -40,8 +40,8 @@ export function HomeFeed() {
                 onClick={() => setCategory(item)}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                   selected
-                    ? "bg-zinc-900 text-white"
-                    : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900"
+                    : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
                 }`}
               >
                 {item}
@@ -60,7 +60,7 @@ export function HomeFeed() {
                 <li key={video.id}>
                   <article className="group">
                     <Link href={`/watch/${video.id}`} className="block">
-                      <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-200">
+                      <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-200 dark:bg-zinc-800">
                         <Image
                           src={video.thumbnail}
                           alt={video.thumbnailAlt}
@@ -88,7 +88,7 @@ export function HomeFeed() {
                     <div className="mt-3 flex gap-3">
                       <Link
                         href={`/channel/${channel.id}`}
-                        className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-zinc-200"
+                        className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700"
                       >
                         <Image
                           src={channel.avatar}
@@ -101,21 +101,21 @@ export function HomeFeed() {
                       </Link>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-2">
-                          <h2 className="line-clamp-2 text-[15px] font-semibold leading-5 text-zinc-900">
+                          <h2 className="line-clamp-2 text-[15px] font-semibold leading-5 text-zinc-900 dark:text-zinc-100">
                             <Link href={`/watch/${video.id}`}>{video.title}</Link>
                           </h2>
                           <button
                             type="button"
-                            className="grid size-8 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100"
+                            className="grid size-8 shrink-0 place-items-center rounded-full text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                             aria-label={`More actions for ${video.title}`}
                           >
                             <MoreIcon className="size-5" />
                           </button>
                         </div>
-                        <p className="mt-1 flex items-center gap-1 text-sm text-zinc-600">
+                        <p className="mt-1 flex items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400">
                           <Link
                             href={`/channel/${channel.id}`}
-                            className="hover:text-zinc-900"
+                            className="hover:text-zinc-900 dark:hover:text-zinc-100"
                           >
                             {channel.name}
                           </Link>
@@ -123,7 +123,7 @@ export function HomeFeed() {
                             <VerifiedIcon className="size-3.5 text-zinc-400" />
                           ) : null}
                         </p>
-                        <p className="text-sm text-zinc-600">
+                        <p className="text-sm text-zinc-600 dark:text-zinc-400">
                           {video.views} · {video.uploadedAgo}
                         </p>
                       </div>
@@ -135,7 +135,7 @@ export function HomeFeed() {
           </ul>
         </section>
       ) : category !== "Shorts" ? (
-        <p className="rounded-2xl bg-zinc-50 px-4 py-10 text-center text-sm text-zinc-600">
+        <p className="rounded-2xl bg-zinc-50 px-4 py-10 text-center text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           No long-form videos in {category} yet. Try another vibe.
         </p>
       ) : null}
@@ -166,7 +166,7 @@ export function HomeFeed() {
             {shorts.map((short) => (
               <li key={short.id} className="w-[150px] shrink-0 sm:w-[168px]">
                 <Link href={`/watch/${short.id}`} className="group block">
-                  <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-zinc-200">
+                  <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-zinc-200 dark:bg-zinc-800">
                     <Image
                       src={short.thumbnail}
                       alt={short.thumbnailAlt}

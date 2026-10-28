@@ -177,3 +177,20 @@ export function MicIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function MoonIcon(props: IconProps) {
+  return (
+    <svg {...icon(props)}>
+      <path d="M16.5 13.5A7 7 0 0 1 10.2 4.4 7.2 7.2 0 1 0 19.6 13.8a7 7 0 0 1-3.1-.3z" />
+    </svg>
+  );
+}
+
+export function SunIcon(props: IconProps) {
+  return (
+    <svg {...icon(props)}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 3v1.5M12 19.5V21M4.9 4.9l1.1 1.1M18 18l1.1 1.1M3 12h1.5M19.5 12H21M4.9 19.1 6 18M18 6l1.1-1.1" />
+    </svg>
+  );
+}

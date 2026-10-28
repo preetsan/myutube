@@ -21,6 +21,7 @@ import {
   WatchLaterIcon,
   YouIcon,
 } from "@/components/icons";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { APP_NAME } from "@/lib/constants";
 import { SIDEBAR_CHANNEL_IDS, getChannel } from "@/lib/catalog";
 
@@ -65,18 +66,22 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   ];
 
   const t = {
-    shell: "bg-white text-zinc-900",
-    header: "border-zinc-200 bg-white",
-    iconBtn: "text-zinc-700 hover:bg-zinc-100",
+    shell: "bg-background text-foreground",
+    header: "border-zinc-200 bg-background dark:border-zinc-800",
+    iconBtn:
+      "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
     searchWrap:
-      "border-zinc-200 bg-[#f8f8f8] focus-within:border-zinc-400 focus-within:bg-white",
-    searchInput: "text-zinc-800 placeholder:text-zinc-400",
-    aside: "border-zinc-200 bg-white",
-    navIdle: "text-zinc-700 hover:bg-zinc-100",
-    navActive: "bg-[#ffe4ef] text-[#ff2d87]",
-    divider: "border-zinc-100",
-    muted: "text-zinc-500",
-    overlay: "bg-black/30",
+      "border-zinc-200 bg-[#f8f8f8] focus-within:border-zinc-400 focus-within:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-500 dark:focus-within:bg-zinc-950",
+    searchInput:
+      "text-zinc-800 placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500",
+    aside: "border-zinc-200 bg-background dark:border-zinc-800",
+    navIdle:
+      "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
+    navActive:
+      "bg-[#ffe4ef] text-[#ff2d87] dark:bg-[#3a1524] dark:text-[#ff6aa8]",
+    divider: "border-zinc-100 dark:border-zinc-800",
+    muted: "text-zinc-500 dark:text-zinc-400",
+    overlay: "bg-black/40",
   };
 
   return (
@@ -135,7 +140,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
               ) : (
                 <button
                   type="submit"
-                  className="grid w-12 place-items-center text-zinc-500 hover:text-zinc-800"
+                  className="grid w-12 place-items-center text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
                   aria-label="Search"
                 >
                   <SearchIcon className="size-5" />
@@ -154,6 +159,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
             >
               <SearchIcon className="size-5" />
             </button>
+            <ThemeToggle />
             <button
               type="button"
               className={`grid size-10 place-items-center rounded-full ${t.iconBtn}`}
@@ -270,7 +276,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 ${t.navIdle}`}
                 onClick={() => setSidebarOpen(false)}
               >
-                <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-zinc-200">
+                <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
                   <Image
                     src={channel.avatar}
                     alt=""
