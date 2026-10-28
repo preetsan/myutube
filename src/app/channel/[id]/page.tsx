@@ -35,11 +35,11 @@ export default async function ChannelPage({
 
   if (!channel) {
     return (
-      <main className="bg-[#0f0f0f] px-6 py-16 text-zinc-100">
+      <main className="bg-white px-6 py-16 text-zinc-900">
         <h1 className="text-2xl font-semibold tracking-tight">
           Channel not found
         </h1>
-        <p className="mt-3 max-w-md text-zinc-400">
+        <p className="mt-3 max-w-md text-zinc-600">
           That cat channel is not on myutube. Browse subscriptions to find one
           that is.
         </p>

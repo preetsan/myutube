@@ -17,7 +17,7 @@ export function SubscribeButton({
       onClick={() => setSubscribed((value) => !value)}
       className={`h-9 rounded-full px-5 text-sm font-semibold ${
         subscribed
-          ? "bg-[#2a2a2a] text-zinc-100 hover:bg-[#333]"
+          ? "bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
           : "bg-[#ff2d87] text-white hover:bg-[#e02678]"
       }`}
     >

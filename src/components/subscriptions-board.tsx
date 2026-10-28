@@ -68,7 +68,7 @@ export function SubscriptionsBoard({ query }: { query: string }) {
   );
 
   return (
-    <main className="bg-[#0f0f0f] px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+    <main className="bg-white px-4 py-6 text-zinc-900 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Subscriptions</h1>
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
@@ -82,8 +82,8 @@ export function SubscriptionsBoard({ query }: { query: string }) {
                 onClick={() => setFilter(item)}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap ${
                   selected
-                    ? "bg-white text-black"
-                    : "bg-[#2a2a2a] text-zinc-200 hover:bg-[#333]"
+                    ? "bg-zinc-900 text-white"
+                    : "bg-zinc-100 text-zinc-800 hover:bg-zinc-200"
                 }`}
               >
                 {item}
@@ -94,7 +94,7 @@ export function SubscriptionsBoard({ query }: { query: string }) {
       </div>
 
       {filter === "Manage" ? (
-        <p className="mb-6 rounded-2xl bg-[#171717] px-4 py-3 text-sm text-zinc-300">
+        <p className="mb-6 rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
           Choose a channel card to open it. Unfollow is coming later — for now
           this is a browse view of your cat channels.
         </p>

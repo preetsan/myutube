@@ -37,8 +37,6 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const [showAllChannels, setShowAllChannels] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  const dark =
-    pathname.startsWith("/subscriptions") || pathname.startsWith("/channel");
   const searchingChannels = pathname.startsWith("/subscriptions");
   const searchPlaceholder = searchingChannels
     ? "Search for channels..."
@@ -62,39 +60,24 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
       href: "/subscriptions",
       label: "Subscriptions",
       icon: SubscriptionsIcon,
-      current: dark,
+      current: pathname.startsWith("/subscriptions"),
     },
   ];
 
-  const t = dark
-    ? {
-        shell: "bg-[#0f0f0f] text-zinc-100",
-        header: "border-zinc-800 bg-[#0f0f0f]",
-        iconBtn: "text-zinc-300 hover:bg-zinc-800",
-        searchWrap:
-          "border-zinc-700 bg-[#1a1a1a] focus-within:border-zinc-500",
-        searchInput: "text-zinc-100 placeholder:text-zinc-500",
-        aside: "border-zinc-800 bg-[#0f0f0f]",
-        navIdle: "text-zinc-300 hover:bg-zinc-800",
-        navActive: "bg-[#5c2a40] text-[#ff8ab3]",
-        divider: "border-zinc-800",
-        muted: "text-zinc-500",
-        overlay: "bg-black/60",
-      }
-    : {
-        shell: "bg-white text-zinc-900",
-        header: "border-zinc-200 bg-white",
-        iconBtn: "text-zinc-700 hover:bg-zinc-100",
-        searchWrap:
-          "border-zinc-200 bg-[#f8f8f8] focus-within:border-zinc-400 focus-within:bg-white",
-        searchInput: "text-zinc-800 placeholder:text-zinc-400",
-        aside: "border-zinc-200 bg-white",
-        navIdle: "text-zinc-700 hover:bg-zinc-100",
-        navActive: "bg-[#ffe4ef] text-[#ff2d87]",
-        divider: "border-zinc-100",
-        muted: "text-zinc-500",
-        overlay: "bg-black/30",
-      };
+  const t = {
+    shell: "bg-white text-zinc-900",
+    header: "border-zinc-200 bg-white",
+    iconBtn: "text-zinc-700 hover:bg-zinc-100",
+    searchWrap:
+      "border-zinc-200 bg-[#f8f8f8] focus-within:border-zinc-400 focus-within:bg-white",
+    searchInput: "text-zinc-800 placeholder:text-zinc-400",
+    aside: "border-zinc-200 bg-white",
+    navIdle: "text-zinc-700 hover:bg-zinc-100",
+    navActive: "bg-[#ffe4ef] text-[#ff2d87]",
+    divider: "border-zinc-100",
+    muted: "text-zinc-500",
+    overlay: "bg-black/30",
+  };
 
   return (
     <div className={`flex min-h-full flex-col ${t.shell}`}>
@@ -152,7 +135,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
               ) : (
                 <button
                   type="submit"
-                  className="grid w-12 place-items-center text-zinc-500 hover:text-zinc-300"
+                  className="grid w-12 place-items-center text-zinc-500 hover:text-zinc-800"
                   aria-label="Search"
                 >
                   <SearchIcon className="size-5" />
@@ -287,7 +270,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 ${t.navIdle}`}
                 onClick={() => setSidebarOpen(false)}
               >
-                <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-zinc-700">
+                <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-zinc-200">
                   <Image
                     src={channel.avatar}
                     alt=""

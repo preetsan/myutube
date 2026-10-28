@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import {
@@ -58,7 +59,7 @@ export function HomeFeed() {
               return (
                 <li key={video.id}>
                   <article className="group">
-                    <a href={`#${video.id}`} className="block">
+                    <Link href={`/watch/${video.id}`} className="block">
                       <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-200">
                         <Image
                           src={video.thumbnail}
@@ -83,9 +84,12 @@ export function HomeFeed() {
                           </span>
                         )}
                       </div>
-                    </a>
+                    </Link>
                     <div className="mt-3 flex gap-3">
-                      <span className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-zinc-200">
+                      <Link
+                        href={`/channel/${channel.id}`}
+                        className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-zinc-200"
+                      >
                         <Image
                           src={channel.avatar}
                           alt=""
@@ -94,11 +98,11 @@ export function HomeFeed() {
                           unoptimized
                           className="object-cover"
                         />
-                      </span>
+                      </Link>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-2">
                           <h2 className="line-clamp-2 text-[15px] font-semibold leading-5 text-zinc-900">
-                            <a href={`#${video.id}`}>{video.title}</a>
+                            <Link href={`/watch/${video.id}`}>{video.title}</Link>
                           </h2>
                           <button
                             type="button"
@@ -109,7 +113,12 @@ export function HomeFeed() {
                           </button>
                         </div>
                         <p className="mt-1 flex items-center gap-1 text-sm text-zinc-600">
-                          {channel.name}
+                          <Link
+                            href={`/channel/${channel.id}`}
+                            className="hover:text-zinc-900"
+                          >
+                            {channel.name}
+                          </Link>
                           {channel.verified ? (
                             <VerifiedIcon className="size-3.5 text-zinc-400" />
                           ) : null}
@@ -156,7 +165,7 @@ export function HomeFeed() {
           <ul className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
             {shorts.map((short) => (
               <li key={short.id} className="w-[150px] shrink-0 sm:w-[168px]">
-                <a href={`#${short.id}`} className="group block">
+                <Link href={`/watch/${short.id}`} className="group block">
                   <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-zinc-200">
                     <Image
                       src={short.thumbnail}
@@ -179,7 +188,7 @@ export function HomeFeed() {
                       </span>
                     </span>
                   </div>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>

@@ -583,3 +583,15 @@ export function videosForChannel(channelId: string) {
 export function shortsForChannel(channelId: string) {
   return SHORTS.filter((video) => video.channelId === channelId);
 }
+
+export function allVideos() {
+  return [...VIDEOS, ...SHORTS];
+}
+
+export function findVideo(videoId: string) {
+  return allVideos().find((video) => video.id === videoId);
+}
+
+export function relatedVideos(videoId: string) {
+  return VIDEOS.filter((video) => video.id !== videoId);
+}
