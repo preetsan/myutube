@@ -52,10 +52,10 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const primaryNav = [
     { href: "/", label: "Home", icon: HomeIcon, current: pathname === "/" },
     {
-      href: "/#cat-shorts",
+      href: "/shorts",
       label: "Shorts",
       icon: ShortsIcon,
-      current: false,
+      current: pathname.startsWith("/shorts"),
     },
     {
       href: "/subscriptions",

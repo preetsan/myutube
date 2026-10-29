@@ -142,7 +142,7 @@ export function ChannelProfile({
             <ul className="flex gap-3 overflow-x-auto pb-2">
               {shorts.map((short) => (
                 <li key={short.id} className="w-[140px] shrink-0">
-                  <Link href={`/watch/${short.id}`} className="block">
+                  <Link href={`/shorts/${short.id}`} className="block">
                     <div className="relative aspect-[9/16] overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
                       <Image
                         src={short.thumbnail}

@@ -155,7 +155,7 @@ export function HomeFeed() {
               Cat Shorts
             </h2>
             <a
-              href="#cat-shorts"
+              href="/shorts"
               className="inline-flex items-center gap-0.5 text-sm font-medium text-sky-600 hover:text-sky-700"
             >
               See more
@@ -165,7 +165,7 @@ export function HomeFeed() {
           <ul className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
             {shorts.map((short) => (
               <li key={short.id} className="w-[150px] shrink-0 sm:w-[168px]">
-                <Link href={`/watch/${short.id}`} className="group block">
+                <Link href={`/shorts/${short.id}`} className="group block">
                   <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-zinc-200 dark:bg-zinc-800">
                     <Image
                       src={short.thumbnail}

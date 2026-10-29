@@ -592,6 +592,10 @@ export function findVideo(videoId: string) {
   return allVideos().find((video) => video.id === videoId);
 }
 
+export function findShort(shortId: string) {
+  return SHORTS.find((video) => video.id === shortId);
+}
+
 export function relatedVideos(videoId: string) {
   return VIDEOS.filter((video) => video.id !== videoId);
 }
