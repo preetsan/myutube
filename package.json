@@ -12,7 +12,11 @@
     "lint": "eslint",
     "lint:fix": "eslint --fix",
     "typecheck": "next typegen && tsc --noEmit",
-    "db:ping": "node --experimental-strip-types --env-file=.env scripts/ping-db.mts"
+    "db:ping": "node --experimental-strip-types --env-file=.env scripts/ping-db.mts",
+    "db:push": "drizzle-kit push",
+    "db:seed": "node --experimental-strip-types --env-file=.env scripts/seed.mts",
+    "db:seed:fal": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/generate-and-seed.mts",
+    "db:mock": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-users.mts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -20,7 +24,8 @@
     "postgres": "^3.4.9",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

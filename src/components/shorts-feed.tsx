@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 
 import { PlayIcon, VerifiedIcon } from "@/components/icons";
+import { AvatarImage } from "@/components/remote-image";
 import { SubscribeButton } from "@/components/subscribe-button";
 import { SHORTS, getChannel } from "@/lib/catalog";
 
@@ -55,14 +56,7 @@ export function ShortsFeed({ initialId }: { initialId?: string }) {
                     className="mt-3 flex min-w-0 items-center gap-2"
                   >
                     <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-zinc-700">
-                      <Image
-                        src={channel.avatar}
-                        alt=""
-                        fill
-                        sizes="36px"
-                        unoptimized
-                        className="object-cover"
-                      />
+                      <AvatarImage src={channel.avatar} label={channel.name} sizes="36px" />
                     </span>
                     <span className="flex min-w-0 items-center gap-1 truncate text-sm font-semibold">
                       {channel.name}

@@ -2,18 +2,21 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { PlayIcon, VerifiedIcon } from "@/components/icons";
+import { AvatarImage } from "@/components/remote-image";
 import { SubscribeButton } from "@/components/subscribe-button";
 import type { Channel, Video } from "@/lib/catalog";
-import { getChannel } from "@/lib/catalog";
+import type { VideoComment } from "@/lib/queries";
 
 export function WatchPage({
   video,
   channel,
   related,
+  comments = [],
 }: {
   video: Video;
   channel: Channel;
-  related: Video[];
+  related: { video: Video; channel: Channel }[];
+  comments?: VideoComment[];
 }) {
   const isShort = video.categories.includes("Shorts");
 
@@ -61,14 +64,7 @@ export function WatchPage({
               className="flex min-w-0 items-center gap-3"
             >
               <span className="relative size-11 shrink-0 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-                <Image
-                  src={channel.avatar}
-                  alt=""
-                  fill
-                  sizes="44px"
-                  unoptimized
-                  className="object-cover"
-                />
+                <AvatarImage src={channel.avatar} label={channel.name} sizes="44px" />
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1 font-semibold">
@@ -96,6 +92,38 @@ export function WatchPage({
             </p>
             <p className="mt-2 leading-6">{video.thumbnailAlt}</p>
           </div>
+
+          {comments.length > 0 ? (
+            <section className="mt-6" aria-label="Comments">
+              <h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                Comments
+              </h2>
+              <ul className="space-y-4">
+                {comments.map((comment) => (
+                  <li key={comment.id} className="flex gap-3">
+                    <span className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+                      <AvatarImage
+                        src={comment.authorAvatar}
+                        label={comment.authorName}
+                        sizes="36px"
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">
+                        {comment.authorName}{" "}
+                        <span className="font-normal text-zinc-500">
+                          {comment.postedAgo}
+                        </span>
+                      </span>
+                      <span className="mt-1 block text-sm text-zinc-700 dark:text-zinc-300">
+                        {comment.body}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </section>
 
         <aside aria-label="Related videos">
@@ -103,9 +131,7 @@ export function WatchPage({
             More cat videos
           </h2>
           <ul className="space-y-3">
-            {related.map((item) => {
-              const itemChannel = getChannel(item.channelId);
-              return (
+            {related.map(({ video: item, channel: itemChannel }) => (
                 <li key={item.id}>
                   <Link href={`/watch/${item.id}`} className="flex gap-3">
                     <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
@@ -134,8 +160,7 @@ export function WatchPage({
                     </span>
                   </Link>
                 </li>
-              );
-            })}
+            ))}
           </ul>
         </aside>
       </div>

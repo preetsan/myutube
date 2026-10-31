@@ -1,6 +1,8 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
+import * as schema from "./schema";
+
 function getConnectionString() {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
@@ -18,11 +20,19 @@ function getConnectionString() {
   return connectionString;
 }
 
-// Transaction-mode pooler (port 6543): disable prepared statements.
+// Transaction-mode pooler (port 6543) cannot pipeline multiple queries on one
+// connection. max_pipeline: 1 queues extras instead of hanging for minutes.
 export const client = postgres(getConnectionString(), {
   prepare: false,
   ssl: "require",
-  max: 1,
+  max: 4,
+  max_pipeline: 1,
+  fetch_types: false,
+  idle_timeout: 20,
+  connect_timeout: 15,
+  connection: {
+    statement_timeout: "15000",
+  },
 });
 
-export const db = drizzle(client);
+export const db = drizzle(client, { schema });

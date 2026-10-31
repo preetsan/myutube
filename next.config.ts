@@ -10,6 +10,16 @@ const nextConfig: NextConfig = {
         hostname: "images.unsplash.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "fal.media",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "v3b.fal.media",
+        pathname: "/**",
+      },
     ],
   },
   turbopack: {

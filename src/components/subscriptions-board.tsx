@@ -3,13 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { ChannelCard, OwnedChannelCard } from "@/components/channel-card";
-import {
-  ALL_SUBSCRIPTION_IDS,
-  EXPLORE_CHANNEL_IDS,
-  TRENDING_CHANNEL_IDS,
-  channelsByIds,
-  type Channel,
-} from "@/lib/catalog";
+import type { Channel } from "@/lib/catalog";
 
 const FILTERS = ["All", "New Videos", "Most Recent", "A-Z", "Manage"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -32,39 +26,43 @@ function matchesQuery(channel: Channel, query: string) {
   return haystack.includes(query.toLowerCase());
 }
 
-export function SubscriptionsBoard({ query }: { query: string }) {
+export function SubscriptionsBoard({
+  query,
+  owned,
+  subscriptions,
+  explore,
+  trending,
+}: {
+  query: string;
+  owned: Channel[];
+  subscriptions: Channel[];
+  explore: Channel[];
+  trending: Channel[];
+}) {
   const [filter, setFilter] = useState<Filter>("All");
 
-  const owned = useMemo(
-    () => channelsByIds(["purrfect-pal"]).filter((channel) => matchesQuery(channel, query)),
-    [query],
+  const ownedMatches = useMemo(
+    () => owned.filter((channel) => matchesQuery(channel, query)),
+    [owned, query],
   );
 
-  const subscriptions = useMemo(
+  const subscriptionMatches = useMemo(
     () =>
       sortChannels(
-        channelsByIds(ALL_SUBSCRIPTION_IDS).filter((channel) =>
-          matchesQuery(channel, query),
-        ),
+        subscriptions.filter((channel) => matchesQuery(channel, query)),
         filter,
       ),
-    [filter, query],
+    [filter, query, subscriptions],
   );
 
-  const explore = useMemo(
-    () =>
-      channelsByIds(EXPLORE_CHANNEL_IDS).filter((channel) =>
-        matchesQuery(channel, query),
-      ),
-    [query],
+  const exploreMatches = useMemo(
+    () => explore.filter((channel) => matchesQuery(channel, query)),
+    [explore, query],
   );
 
-  const trending = useMemo(
-    () =>
-      channelsByIds(TRENDING_CHANNEL_IDS).filter((channel) =>
-        matchesQuery(channel, query),
-      ),
-    [query],
+  const trendingMatches = useMemo(
+    () => trending.filter((channel) => matchesQuery(channel, query)),
+    [query, trending],
   );
 
   return (
@@ -104,8 +102,8 @@ export function SubscriptionsBoard({ query }: { query: string }) {
         <h2 id="my-channels-heading" className="mb-3 text-lg font-semibold">
           My Channels
         </h2>
-        {owned.length > 0 ? (
-          <OwnedChannelCard channel={owned[0]} />
+        {ownedMatches.length > 0 ? (
+          <OwnedChannelCard channel={ownedMatches[0]} />
         ) : (
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
             No matching channels.
@@ -118,9 +116,9 @@ export function SubscriptionsBoard({ query }: { query: string }) {
           <h2 id="all-subs-heading" className="mb-3 text-lg font-semibold">
             All Subscriptions
           </h2>
-          {subscriptions.length > 0 ? (
+          {subscriptionMatches.length > 0 ? (
             <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
-              {subscriptions.map((channel) => (
+              {subscriptionMatches.map((channel) => (
                 <li key={channel.id}>
                   <ChannelCard channel={channel} />
                 </li>
@@ -139,7 +137,7 @@ export function SubscriptionsBoard({ query }: { query: string }) {
               Explore New Channels
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-              {explore.map((channel) => (
+              {exploreMatches.map((channel) => (
                 <li key={`explore-${channel.id}`}>
                   <ChannelCard channel={channel} compact />
                 </li>
@@ -152,7 +150,7 @@ export function SubscriptionsBoard({ query }: { query: string }) {
               Trending New Channels
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-              {trending.map((channel) => (
+              {trendingMatches.map((channel) => (
                 <li key={`trending-${channel.id}`}>
                   <ChannelCard channel={channel} compact />
                 </li>

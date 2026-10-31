@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -21,9 +20,10 @@ import {
   WatchLaterIcon,
   YouIcon,
 } from "@/components/icons";
+import { AvatarImage } from "@/components/remote-image";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { APP_NAME } from "@/lib/constants";
-import { SIDEBAR_CHANNEL_IDS, getChannel } from "@/lib/catalog";
+import type { Channel } from "@/lib/catalog";
+import { APP_NAME, FALLBACK_CURRENT_USER, type CurrentUser } from "@/lib/constants";
 
 const LIBRARY_NAV = [
   { href: "#you", label: "You", icon: YouIcon },
@@ -32,7 +32,15 @@ const LIBRARY_NAV = [
   { href: "#liked", label: "Liked Videos", icon: LikedIcon },
 ] as const;
 
-export function AppChrome({ children }: { children: React.ReactNode }) {
+export function AppChrome({
+  children,
+  sidebarChannels,
+  currentUser = FALLBACK_CURRENT_USER,
+}: {
+  children: React.ReactNode;
+  sidebarChannels: Channel[];
+  currentUser?: CurrentUser;
+}) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showAllChannels, setShowAllChannels] = useState(false);
@@ -44,7 +52,6 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     : "Search for cute cats, funny moments, and more...";
   const searchAction = searchingChannels ? "/subscriptions" : "/";
 
-  const sidebarChannels = SIDEBAR_CHANNEL_IDS.map((id) => getChannel(id));
   const visibleChannels = showAllChannels
     ? sidebarChannels
     : sidebarChannels.slice(0, 5);
@@ -176,10 +183,10 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
             </button>
             <button
               type="button"
-              className="ml-1 grid size-8 place-items-center rounded-full bg-[#ff8aa8] text-sm font-semibold text-white"
-              aria-label="Account"
+              className="relative ml-1 size-8 overflow-hidden rounded-full bg-[#ff8aa8] text-sm font-semibold text-white"
+              aria-label={`Account, ${currentUser.name}`}
             >
-              R
+              <AvatarImage src={currentUser.avatar} label={currentUser.name} sizes="32px" />
             </button>
           </div>
         </div>
@@ -277,14 +284,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
                 onClick={() => setSidebarOpen(false)}
               >
                 <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-                  <Image
-                    src={channel.avatar}
-                    alt=""
-                    fill
-                    sizes="28px"
-                    unoptimized
-                    className="object-cover"
-                  />
+                  <AvatarImage src={channel.avatar} label={channel.name} sizes="28px" />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{channel.name}</span>
                 {channel.live ? (

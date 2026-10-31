@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { AvatarImage, OptionalFillImage } from "@/components/remote-image";
 import { SubscribeButton } from "@/components/subscribe-button";
 import { VerifiedIcon } from "@/components/icons";
 import type { Channel, Video } from "@/lib/catalog";
@@ -45,12 +46,9 @@ export function ChannelProfile({
   return (
     <main className="bg-background pb-10 text-foreground">
       <div className="relative h-36 w-full overflow-hidden bg-zinc-200 sm:h-48 lg:h-56 dark:bg-zinc-800">
-        <Image
+        <OptionalFillImage
           src={channel.banner}
-          alt=""
-          fill
           sizes="100vw"
-          unoptimized
           className="object-cover"
           priority
         />
@@ -59,14 +57,7 @@ export function ChannelProfile({
       <div className="px-4 sm:px-6 lg:px-8">
         <div className="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end">
           <div className="relative size-24 overflow-hidden rounded-full border-4 border-white bg-zinc-200 sm:size-32 dark:border-[#0f0f0f] dark:bg-zinc-700">
-            <Image
-              src={channel.avatar}
-              alt=""
-              fill
-              sizes="128px"
-              unoptimized
-              className="object-cover"
-            />
+            <AvatarImage src={channel.avatar} label={channel.name} sizes="128px" />
           </div>
           <div className="min-w-0 flex-1 pb-1">
             <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">

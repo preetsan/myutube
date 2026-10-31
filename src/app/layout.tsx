@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { AppChrome } from "@/components/app-chrome";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants";
 import { themeInitScript } from "@/lib/theme";
 
@@ -36,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full bg-background font-sans text-foreground">
-        <AppChrome>{children}</AppChrome>
+        {children}
       </body>
     </html>
   );

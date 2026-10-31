@@ -10,19 +10,33 @@ import {
   PlayIcon,
   VerifiedIcon,
 } from "@/components/icons";
+import { AvatarImage } from "@/components/remote-image";
 import {
   CATEGORIES,
   SHORTS,
-  VIDEOS,
   filterVideos,
-  getChannel,
   type Category,
+  type Channel,
+  type Video,
 } from "@/lib/catalog";
 
-export function HomeFeed() {
+export function HomeFeed({
+  videos: catalogVideos,
+  channels,
+}: {
+  videos: Video[];
+  channels: Channel[];
+}) {
   const [category, setCategory] = useState<Category>("All");
+  const channelById = useMemo(
+    () => new Map(channels.map((channel) => [channel.id, channel])),
+    [channels],
+  );
 
-  const videos = useMemo(() => filterVideos(VIDEOS, category), [category]);
+  const videos = useMemo(
+    () => filterVideos(catalogVideos, category),
+    [catalogVideos, category],
+  );
   const shorts = useMemo(() => filterVideos(SHORTS, category), [category]);
   const showShorts = category === "All" || category === "Shorts" || shorts.length > 0;
 
@@ -55,7 +69,10 @@ export function HomeFeed() {
         <section aria-label="Recommended videos">
           <ul className="grid gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
             {videos.map((video) => {
-              const channel = getChannel(video.channelId);
+              const channel = channelById.get(video.channelId);
+              if (!channel) {
+                return null;
+              }
               return (
                 <li key={video.id}>
                   <article className="group">
@@ -90,14 +107,7 @@ export function HomeFeed() {
                         href={`/channel/${channel.id}`}
                         className="relative mt-0.5 size-9 shrink-0 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700"
                       >
-                        <Image
-                          src={channel.avatar}
-                          alt=""
-                          fill
-                          sizes="36px"
-                          unoptimized
-                          className="object-cover"
-                        />
+                        <AvatarImage src={channel.avatar} label={channel.name} sizes="36px" />
                       </Link>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-2">

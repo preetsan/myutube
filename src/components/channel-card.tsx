@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 
+import { AvatarImage } from "@/components/remote-image";
 import type { Channel } from "@/lib/catalog";
 
 function statsLine(channel: Channel) {
@@ -24,14 +24,7 @@ export function ChannelCard({
         href={`/channel/${channel.id}`}
         className="relative size-12 shrink-0 overflow-hidden rounded-full bg-zinc-200 sm:size-14 dark:bg-zinc-700"
       >
-        <Image
-          src={channel.avatar}
-          alt=""
-          fill
-          sizes="56px"
-          unoptimized
-          className="object-cover"
-        />
+        <AvatarImage src={channel.avatar} label={channel.name} sizes="56px" />
       </Link>
       <div className="min-w-0 flex-1">
         <Link
@@ -72,14 +65,7 @@ export function OwnedChannelCard({ channel }: { channel: Channel }) {
       className="inline-flex max-w-full items-center gap-3 rounded-2xl bg-zinc-100 px-3 py-2.5 dark:bg-zinc-800"
     >
       <span className="relative size-11 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
-        <Image
-          src={channel.avatar}
-          alt=""
-          fill
-          sizes="44px"
-          unoptimized
-          className="object-cover"
-        />
+        <AvatarImage src={channel.avatar} label={channel.name} sizes="44px" />
       </span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
