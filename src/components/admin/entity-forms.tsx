@@ -36,8 +36,10 @@ export function UserForm({
         <TextField name="id" label="Id" hint="Leave blank to generate from handle" />
       )}
       <TextField name="name" label="Name" defaultValue={user?.name} required />
+      <TextField name="email" label="Email" type="email" defaultValue={user?.email} required />
       <TextField name="handle" label="Handle" defaultValue={user?.handle} required hint="e.g. @riley" />
       <TextField name="avatar" label="Avatar URL" defaultValue={user?.avatar} required />
+      <CheckboxField name="admin" label="Admin" defaultChecked={user?.admin} />
     </AdminForm>
   );
 }
@@ -153,6 +155,11 @@ export function VideoForm({
         label="Script"
         defaultValue={video?.script}
         rows={5}
+      />
+      <TextField
+        name="sourceUrl"
+        label="Video URL"
+        defaultValue={video?.sourceUrl}
       />
       <TextField name="overlay" label="Overlay" defaultValue={video?.overlay} />
       <CheckboxField name="live" label="Live" defaultChecked={video?.live} />

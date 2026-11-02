@@ -4,7 +4,7 @@ import path from "node:path";
 import { sql } from "drizzle-orm";
 
 import { CATEGORIES } from "../src/lib/catalog.ts";
-import { CURRENT_USER_ID } from "../src/lib/constants.ts";
+import { catalogEmail, CURRENT_USER_ID } from "../src/lib/constants.ts";
 import { CAT_PHOTOS, formatCount, slugify, unsplash } from "./cat-media.mts";
 import { client, db } from "./db.mts";
 import {
@@ -187,8 +187,10 @@ function normalize(catalog: FalCatalog) {
     {
       id: CURRENT_USER_ID,
       name: "Riley",
+      email: catalogEmail(CURRENT_USER_ID),
       handle: "@riley",
       avatar: unsplash(CAT_PHOTOS[0], "w=256&h=256"),
+      admin: true,
     },
   ];
   userIds.add(CURRENT_USER_ID);
@@ -201,6 +203,7 @@ function normalize(catalog: FalCatalog) {
     userRows.push({
       id,
       name: user.name.trim() || "Cat Fan",
+      email: catalogEmail(id),
       handle: user.handle.startsWith("@") ? user.handle : `@${slugify(user.handle || user.name)}`,
       avatar: unsplash(CAT_PHOTOS[userRows.length % CAT_PHOTOS.length], "w=256&h=256"),
     });

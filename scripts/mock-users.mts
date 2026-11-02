@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { formatCount, slugify } from "./cat-media.mts";
-import { CURRENT_USER_ID } from "../src/lib/constants.ts";
+import { catalogEmail, CURRENT_USER_ID } from "../src/lib/constants.ts";
 import { client, db } from "./db.mts";
 import { channels, users } from "../src/lib/schema.ts";
 
@@ -239,9 +239,11 @@ const userIds = new Set<string>();
 const userRows = [];
 for (const user of catalog.users.slice(0, count)) {
   const avatar = await generateAvatar(user.avatarPrompt.trim());
+  const id = uniqueId(user.id, userIds);
   userRows.push({
-    id: uniqueId(user.id, userIds),
+    id,
     name: user.name.trim(),
+    email: catalogEmail(id),
     handle: user.handle.startsWith("@") ? user.handle.trim() : `@${slugify(user.handle)}`,
     avatar,
   });

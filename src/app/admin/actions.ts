@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { CATEGORIES } from "@/lib/catalog";
+import { requireAdmin } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import {
   channels,
@@ -103,15 +104,25 @@ async function replaceVideoCategories(videoId: string, categories: string[]) {
 }
 
 export async function createUser(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     const name = required(formData, "name", "Name");
     const handle = required(formData, "handle", "Handle");
     const avatar = required(formData, "avatar", "Avatar URL");
+    const email = required(formData, "email", "Email").toLowerCase();
     const id = slugify(readString(formData, "id") || handle || name);
     if (!id) {
       throw new Error("Id is required");
     }
-    await db.insert(users).values({ id, name, handle, avatar });
+    await db.insert(users).values({
+      id,
+      name,
+      handle,
+      avatar,
+      email,
+      emailVerified: false,
+      admin: boolField(formData, "admin"),
+    });
   } catch (error) {
     return fail(error);
   }
@@ -120,6 +131,7 @@ export async function createUser(_state: ActionState, formData: FormData): Promi
 }
 
 export async function updateUser(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     const id = required(formData, "id", "Id");
     await db
@@ -128,6 +140,9 @@ export async function updateUser(_state: ActionState, formData: FormData): Promi
         name: required(formData, "name", "Name"),
         handle: required(formData, "handle", "Handle"),
         avatar: required(formData, "avatar", "Avatar URL"),
+        email: required(formData, "email", "Email").toLowerCase(),
+        admin: boolField(formData, "admin"),
+        updatedAt: new Date(),
       })
       .where(eq(users.id, id));
   } catch (error) {
@@ -138,6 +153,7 @@ export async function updateUser(_state: ActionState, formData: FormData): Promi
 }
 
 export async function deleteUser(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db.delete(users).where(eq(users.id, required(formData, "id", "Id")));
   } catch (error) {
@@ -148,6 +164,7 @@ export async function deleteUser(_state: ActionState, formData: FormData): Promi
 }
 
 export async function createChannel(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     const name = required(formData, "name", "Name");
     const handle = required(formData, "handle", "Handle");
@@ -179,6 +196,7 @@ export async function createChannel(_state: ActionState, formData: FormData): Pr
 }
 
 export async function updateChannel(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     const id = required(formData, "id", "Id");
     await db
@@ -207,6 +225,7 @@ export async function updateChannel(_state: ActionState, formData: FormData): Pr
 }
 
 export async function deleteChannel(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db.delete(channels).where(eq(channels.id, required(formData, "id", "Id")));
   } catch (error) {
@@ -217,6 +236,7 @@ export async function deleteChannel(_state: ActionState, formData: FormData): Pr
 }
 
 export async function createVideo(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     const title = required(formData, "title", "Title");
     const id = slugify(readString(formData, "id") || title);
@@ -233,6 +253,7 @@ export async function createVideo(_state: ActionState, formData: FormData): Prom
       thumbnail: required(formData, "thumbnail", "Thumbnail URL"),
       thumbnailAlt: required(formData, "thumbnailAlt", "Thumbnail alt"),
       script: optionalText(formData, "script") ?? "",
+      sourceUrl: optionalText(formData, "sourceUrl") ?? "",
       live: boolField(formData, "live"),
       overlay: optionalText(formData, "overlay"),
     });
@@ -245,6 +266,7 @@ export async function createVideo(_state: ActionState, formData: FormData): Prom
 }
 
 export async function updateVideo(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     const id = required(formData, "id", "Id");
     await db
@@ -258,6 +280,7 @@ export async function updateVideo(_state: ActionState, formData: FormData): Prom
         thumbnail: required(formData, "thumbnail", "Thumbnail URL"),
         thumbnailAlt: required(formData, "thumbnailAlt", "Thumbnail alt"),
         script: optionalText(formData, "script") ?? "",
+        sourceUrl: optionalText(formData, "sourceUrl") ?? "",
         live: boolField(formData, "live"),
         overlay: optionalText(formData, "overlay"),
       })
@@ -271,6 +294,7 @@ export async function updateVideo(_state: ActionState, formData: FormData): Prom
 }
 
 export async function deleteVideo(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db.delete(videos).where(eq(videos.id, required(formData, "id", "Id")));
   } catch (error) {
@@ -284,6 +308,7 @@ export async function createVideoCategory(
   _state: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db.insert(videoCategories).values({
       videoId: required(formData, "videoId", "Video"),
@@ -300,6 +325,7 @@ export async function updateVideoCategory(
   _state: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
   try {
     const originalVideoId = required(formData, "originalVideoId", "Video");
     const originalCategory = required(formData, "originalCategory", "Category");
@@ -325,6 +351,7 @@ export async function deleteVideoCategory(
   _state: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db
       .delete(videoCategories)
@@ -345,6 +372,7 @@ export async function createSubscription(
   _state: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db.insert(subscriptions).values({
       userId: required(formData, "userId", "User"),
@@ -361,6 +389,7 @@ export async function updateSubscription(
   _state: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
   try {
     const originalUserId = required(formData, "originalUserId", "User");
     const originalChannelId = required(formData, "originalChannelId", "Channel");
@@ -386,6 +415,7 @@ export async function deleteSubscription(
   _state: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db
       .delete(subscriptions)
@@ -403,6 +433,7 @@ export async function deleteSubscription(
 }
 
 export async function createComment(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db.insert(comments).values({
       videoId: required(formData, "videoId", "Video"),
@@ -418,6 +449,7 @@ export async function createComment(_state: ActionState, formData: FormData): Pr
 }
 
 export async function updateComment(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     const id = intField(formData, "id", "Id");
     await db
@@ -437,6 +469,7 @@ export async function updateComment(_state: ActionState, formData: FormData): Pr
 }
 
 export async function deleteComment(_state: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdmin();
   try {
     await db.delete(comments).where(eq(comments.id, intField(formData, "id", "Id")));
   } catch (error) {

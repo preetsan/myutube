@@ -29,20 +29,33 @@ export function WatchPage({
               isShort ? "mx-auto aspect-[9/16] max-h-[70vh] max-w-sm" : "aspect-video"
             }`}
           >
-            <Image
-              src={video.thumbnail}
-              alt={video.thumbnailAlt}
-              fill
-              sizes="(max-width: 1280px) 100vw, 70vw"
-              unoptimized
-              priority
-              className="object-cover"
-            />
-            <div className="absolute inset-0 grid place-items-center bg-black/20">
-              <span className="grid size-16 place-items-center rounded-full bg-black/70 text-white">
-                <PlayIcon className="size-8 translate-x-0.5" />
-              </span>
-            </div>
+            {video.sourceUrl ? (
+              <video
+                className="absolute inset-0 h-full w-full object-cover"
+                src={video.sourceUrl}
+                poster={video.thumbnail}
+                controls
+                playsInline
+                preload="metadata"
+              />
+            ) : (
+              <>
+                <Image
+                  src={video.thumbnail}
+                  alt={video.thumbnailAlt}
+                  fill
+                  sizes="(max-width: 1280px) 100vw, 70vw"
+                  unoptimized
+                  priority
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 grid place-items-center bg-black/20">
+                  <span className="grid size-16 place-items-center rounded-full bg-black/70 text-white">
+                    <PlayIcon className="size-8 translate-x-0.5" />
+                  </span>
+                </div>
+              </>
+            )}
             {video.live ? (
               <span className="absolute bottom-3 left-3 rounded bg-[#cc0000] px-2 py-0.5 text-xs font-semibold uppercase text-white">
                 Live

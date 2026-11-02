@@ -21,12 +21,14 @@ async function UsersFromDb({ searchParams }: PageProps<"/admin/users">) {
         actionHref="/admin/users/new"
         actionLabel="Add user"
       />
-      <AdminTable columns={["Id", "Name", "Handle", "Created", ""]}>
+      <AdminTable columns={["Id", "Name", "Email", "Handle", "Admin", "Created", ""]}>
         {data.rows.map((user) => (
           <tr key={user.id} className="bg-background">
             <td className="px-4 py-3 font-mono text-xs">{user.id}</td>
             <td className="px-4 py-3">{user.name}</td>
+            <td className="px-4 py-3">{user.email}</td>
             <td className="px-4 py-3">{user.handle}</td>
+            <td className="px-4 py-3">{user.admin ? "Yes" : ""}</td>
             <td className="px-4 py-3 text-zinc-500">
               {user.createdAt.toISOString().slice(0, 10)}
             </td>

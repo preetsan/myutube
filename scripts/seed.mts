@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 
 import { ALL_SUBSCRIPTION_IDS, CHANNELS, VIDEOS } from "../src/lib/catalog.ts";
-import { CURRENT_USER_ID } from "../src/lib/constants.ts";
+import { catalogEmail, CURRENT_USER_ID } from "../src/lib/constants.ts";
 import { client, db } from "./db.mts";
 import {
   channels,
@@ -15,9 +15,11 @@ import {
 const VIEWER = {
   id: CURRENT_USER_ID,
   name: "Riley",
+  email: catalogEmail(CURRENT_USER_ID),
   handle: "@riley",
   avatar:
     "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=256&h=256&q=80",
+  admin: true,
 };
 
 const COMMENT_COPY: Record<string, { authorId: string; body: string; postedAgo: string }[]> = {
@@ -122,6 +124,7 @@ const userRows = [
   ...CHANNELS.map((channel) => ({
     id: channel.id,
     name: channel.name,
+    email: catalogEmail(channel.id),
     handle: channel.handle,
     avatar: channel.avatar,
   })),

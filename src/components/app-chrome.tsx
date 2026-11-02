@@ -20,6 +20,7 @@ import {
   WatchLaterIcon,
   YouIcon,
 } from "@/components/icons";
+import { signOutAction } from "@/app/auth-actions";
 import { AvatarImage } from "@/components/remote-image";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Channel } from "@/lib/catalog";
@@ -181,13 +182,39 @@ export function AppChrome({
             >
               <BellIcon className="size-5" />
             </button>
-            <button
-              type="button"
-              className="relative ml-1 size-8 overflow-hidden rounded-full bg-[#ff8aa8] text-sm font-semibold text-white"
-              aria-label={`Account, ${currentUser.name}`}
-            >
-              <AvatarImage src={currentUser.avatar} label={currentUser.name} sizes="32px" />
-            </button>
+            {currentUser.signedIn ? (
+              <>
+                {currentUser.admin ? (
+                  <Link
+                    href="/admin"
+                    className={`hidden h-8 items-center rounded-lg px-2 text-sm font-medium sm:inline-flex ${t.iconBtn}`}
+                  >
+                    Admin
+                  </Link>
+                ) : null}
+                <form action={signOutAction}>
+                  <button
+                    type="submit"
+                    className={`hidden h-8 items-center rounded-lg px-2 text-sm font-medium sm:inline-flex ${t.iconBtn}`}
+                  >
+                    Sign out
+                  </button>
+                </form>
+                <span
+                  className="relative ml-1 size-8 overflow-hidden rounded-full bg-[#ff8aa8] text-sm font-semibold text-white"
+                  aria-label={`Account, ${currentUser.name}`}
+                >
+                  <AvatarImage src={currentUser.avatar} label={currentUser.name} sizes="32px" />
+                </span>
+              </>
+            ) : (
+              <Link
+                href="/sign-in"
+                className="ml-1 inline-flex h-8 items-center rounded-lg bg-[#ff2d87] px-3 text-sm font-semibold text-white hover:bg-[#e02678]"
+              >
+                Sign in
+              </Link>
+            )}
           </div>
         </div>
         {mobileSearchOpen ? (

@@ -14,11 +14,16 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:ping": "node --experimental-strip-types --env-file=.env scripts/ping-db.mts",
     "db:push": "drizzle-kit push",
+    "db:auth": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/migrate-auth.mts",
     "db:seed": "node --experimental-strip-types --env-file=.env scripts/seed.mts",
     "db:seed:fal": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/generate-and-seed.mts",
-    "db:mock": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-users.mts"
+    "db:mock": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-users.mts",
+    "db:mock:videos": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-videos.mts",
+    "db:mock:render": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-render.mts"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.7.15",
+    "better-auth": "^1.7.15",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.2",
     "postgres": "^3.4.9",

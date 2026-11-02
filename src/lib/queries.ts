@@ -1,6 +1,7 @@
 import { asc, desc, eq, inArray, ne } from "drizzle-orm";
 
 import type { Category, Channel, Video } from "@/lib/catalog";
+import { getAuthSession } from "@/lib/auth-guard";
 import { CURRENT_USER_ID, FALLBACK_CURRENT_USER, type CurrentUser } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { channels, comments, subscriptions, users, videoCategories, videos } from "@/lib/schema";
@@ -50,6 +51,8 @@ function toVideo(
     thumbnail: row.thumbnail,
     thumbnailAlt: row.thumbnailAlt,
     categories,
+    script: row.script || undefined,
+    sourceUrl: row.sourceUrl || undefined,
     live: row.live || undefined,
     overlay: row.overlay ?? undefined,
   };
@@ -80,22 +83,39 @@ async function categoriesByVideo(videoIds: string[]) {
   return map;
 }
 
+export async function getViewerId() {
+  const session = await getAuthSession();
+  return session?.user.id ?? CURRENT_USER_ID;
+}
+
 export async function getCurrentUser(): Promise<CurrentUser> {
+  const session = await getAuthSession();
+  const id = session?.user.id ?? CURRENT_USER_ID;
   const [row] = await db
     .select({
       id: users.id,
       name: users.name,
       handle: users.handle,
       avatar: users.avatar,
+      admin: users.admin,
     })
     .from(users)
-    .where(eq(users.id, CURRENT_USER_ID))
+    .where(eq(users.id, id))
     .limit(1);
-  return row ?? FALLBACK_CURRENT_USER;
+  const user = row ?? FALLBACK_CURRENT_USER;
+  return {
+    id: user.id,
+    name: user.name,
+    handle: user.handle,
+    avatar: user.avatar,
+    signedIn: Boolean(session),
+    admin: Boolean(session) && Boolean(row?.admin),
+  };
 }
 
 export async function getSidebarChannels() {
-  const subscribed = await subscribedIdsFor(CURRENT_USER_ID);
+  const viewerId = await getViewerId();
+  const subscribed = await subscribedIdsFor(viewerId);
   const rows = await db
     .select()
     .from(channels)
@@ -106,18 +126,19 @@ export async function getSidebarChannels() {
   return [...followed, ...rest].slice(0, 7).map((row) =>
     toChannel(row, {
       subscribed: subscribed.has(row.id),
-      owned: row.ownerId === CURRENT_USER_ID,
+      owned: row.ownerId === viewerId,
     }),
   );
 }
 
 export async function listChannels() {
-  const subscribed = await subscribedIdsFor(CURRENT_USER_ID);
+  const viewerId = await getViewerId();
+  const subscribed = await subscribedIdsFor(viewerId);
   const rows = await db.select().from(channels).orderBy(asc(channels.name));
   return rows.map((row) =>
     toChannel(row, {
       subscribed: subscribed.has(row.id),
-      owned: row.ownerId === CURRENT_USER_ID,
+      owned: row.ownerId === viewerId,
     }),
   );
 }
@@ -127,10 +148,11 @@ export async function getChannelById(id: string) {
   if (!row) {
     return undefined;
   }
-  const subscribed = await subscribedIdsFor(CURRENT_USER_ID);
+  const viewerId = await getViewerId();
+  const subscribed = await subscribedIdsFor(viewerId);
   return toChannel(row, {
     subscribed: subscribed.has(row.id),
-    owned: row.ownerId === CURRENT_USER_ID,
+    owned: row.ownerId === viewerId,
   });
 }
 
@@ -159,13 +181,14 @@ export async function relatedVideosById(videoId: string) {
   const rows = await db.select().from(videos).where(ne(videos.id, videoId));
   const cats = await categoriesByVideo(rows.map((row) => row.id));
   const channelRows = await db.select().from(channels);
-  const subscribed = await subscribedIdsFor(CURRENT_USER_ID);
+  const viewerId = await getViewerId();
+  const subscribed = await subscribedIdsFor(viewerId);
   const channelMap = new Map(
     channelRows.map((row) => [
       row.id,
       toChannel(row, {
         subscribed: subscribed.has(row.id),
-        owned: row.ownerId === CURRENT_USER_ID,
+        owned: row.ownerId === viewerId,
       }),
     ]),
   );
@@ -193,7 +216,8 @@ export async function commentsForVideo(videoId: string): Promise<VideoComment[]>
 
 export async function getSubscriptionsBoardData() {
   const all = await listChannels();
-  const subscribed = await subscribedIdsFor(CURRENT_USER_ID);
+  const viewerId = await getViewerId();
+  const subscribed = await subscribedIdsFor(viewerId);
   const owned = all.filter((channel) => channel.owned);
   const subscriptions = all.filter((channel) => subscribed.has(channel.id));
   const others = all.filter((channel) => !channel.owned && !subscribed.has(channel.id));

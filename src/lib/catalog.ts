@@ -41,6 +41,8 @@ export type Video = {
   thumbnail: string;
   thumbnailAlt: string;
   categories: Category[];
+  script?: string;
+  sourceUrl?: string;
   live?: boolean;
   overlay?: string;
 };
