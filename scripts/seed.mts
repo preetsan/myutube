@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 
-import { ALL_SUBSCRIPTION_IDS, CHANNELS, VIDEOS } from "../src/lib/catalog.ts";
+import { ALL_SUBSCRIPTION_IDS, CHANNELS, SHORTS, VIDEOS } from "../src/lib/catalog.ts";
 import { catalogEmail, CURRENT_USER_ID } from "../src/lib/constants.ts";
+import { parseUploadedAgo, parseViewCount } from "../src/lib/format.ts";
 import { client, db } from "./db.mts";
 import {
   channels,
@@ -17,8 +18,7 @@ const VIEWER = {
   name: "Riley",
   email: catalogEmail(CURRENT_USER_ID),
   handle: "@riley",
-  avatar:
-    "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=256&h=256&q=80",
+  avatar: "/media/catalog/photo-1514888286974-6c03e2ca1dba.jpg",
   admin: true,
 };
 
@@ -138,29 +138,31 @@ const channelRows = CHANNELS.map((channel) => ({
   avatar: channel.avatar,
   banner: channel.banner,
   tagline: channel.tagline,
-  subscribers: channel.subscribers,
   subscriberCount: channel.subscriberCount,
   videoCount: channel.videoCount,
-  videos: channel.videos,
   lastUploadDays: channel.lastUploadDays,
   verified: Boolean(channel.verified),
   live: Boolean(channel.live),
 }));
 
-const videoRows = VIDEOS.map((video) => ({
+const catalogVideos = [...VIDEOS, ...SHORTS];
+
+const videoRows = catalogVideos.map((video) => ({
   id: video.id,
   channelId: video.channelId,
   title: video.title,
-  views: video.views,
-  uploadedAgo: video.uploadedAgo,
+  viewCount: parseViewCount(video.views),
+  uploadedAt: parseUploadedAgo(video.uploadedAgo),
   duration: video.duration,
   thumbnail: video.thumbnail,
   thumbnailAlt: video.thumbnailAlt,
+  description: video.description ?? video.thumbnailAlt,
   live: Boolean(video.live),
+  isShort: Boolean(video.isShort),
   overlay: video.overlay ?? null,
 }));
 
-const categoryRows = VIDEOS.flatMap((video) =>
+const categoryRows = catalogVideos.flatMap((video) =>
   video.categories.map((category) => ({
     videoId: video.id,
     category,

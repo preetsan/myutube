@@ -1,4 +1,4 @@
-import { relations } from "drizzle-orm";
+import { getTableColumns, relations } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -8,7 +8,10 @@ import {
   primaryKey,
   text,
   timestamp,
+  vector,
 } from "drizzle-orm/pg-core";
+
+export const CLIP_DIMENSIONS = 512;
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -82,10 +85,8 @@ export const channels = pgTable(
     avatar: text("avatar").notNull(),
     banner: text("banner").notNull(),
     tagline: text("tagline").notNull(),
-    subscribers: text("subscribers").notNull(),
     subscriberCount: integer("subscriber_count").notNull(),
-    videoCount: text("video_count").notNull(),
-    videos: integer("videos").notNull(),
+    videoCount: integer("video_count").notNull(),
     lastUploadDays: integer("last_upload_days").notNull(),
     verified: boolean("verified").notNull().default(false),
     live: boolean("live").notNull().default(false),
@@ -102,19 +103,37 @@ export const videos = pgTable(
       .notNull()
       .references(() => channels.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
-    views: text("views").notNull(),
-    uploadedAgo: text("uploaded_ago").notNull(),
+    viewCount: integer("view_count").notNull().default(0),
+    uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
     duration: text("duration").notNull(),
     thumbnail: text("thumbnail").notNull(),
     thumbnailAlt: text("thumbnail_alt").notNull(),
+    description: text("description").notNull().default(""),
     script: text("script").notNull().default(""),
     sourceUrl: text("source_url").notNull().default(""),
     live: boolean("live").notNull().default(false),
+    isShort: boolean("is_short").notNull().default(false),
     overlay: text("overlay"),
+    thumbnailEmbedding: vector("thumbnail_embedding", { dimensions: CLIP_DIMENSIONS }),
+    titleEmbedding: vector("title_embedding", { dimensions: CLIP_DIMENSIONS }),
+    descriptionEmbedding: vector("description_embedding", { dimensions: CLIP_DIMENSIONS }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("videos_channel_id_idx").on(table.channelId)],
+  (table) => [
+    index("videos_channel_id_idx").on(table.channelId),
+    index("videos_is_short_idx").on(table.isShort, table.uploadedAt),
+  ],
 );
+
+export function videoContentColumns() {
+  const {
+    thumbnailEmbedding: _thumbnailEmbedding,
+    titleEmbedding: _titleEmbedding,
+    descriptionEmbedding: _descriptionEmbedding,
+    ...columns
+  } = getTableColumns(videos);
+  return columns;
+}
 
 export const videoCategories = pgTable(
   "video_categories",

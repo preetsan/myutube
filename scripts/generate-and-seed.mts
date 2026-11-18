@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 
 import { CATEGORIES } from "../src/lib/catalog.ts";
 import { catalogEmail, CURRENT_USER_ID } from "../src/lib/constants.ts";
+import { parseUploadedAgo, parseViewCount } from "../src/lib/format.ts";
 import { CAT_PHOTOS, formatCount, slugify, unsplash } from "./cat-media.mts";
 import { client, db } from "./db.mts";
 import {
@@ -230,10 +231,8 @@ function normalize(catalog: FalCatalog) {
       avatar: unsplash(CAT_PHOTOS[index % CAT_PHOTOS.length], "w=256&h=256"),
       banner: unsplash(CAT_PHOTOS[index % CAT_PHOTOS.length], "w=1600&h=400"),
       tagline: channel.tagline.trim() || "Daily cats",
-      subscribers: `${formatCount(subscriberCount)} subscribers`,
       subscriberCount,
-      videoCount: "0 videos",
-      videos: videoEstimate,
+      videoCount: videoEstimate,
       lastUploadDays: Math.max(1, Number(channel.lastUploadDays) || 4),
       verified: Boolean(channel.verified),
       live: Boolean(channel.live),
@@ -267,11 +266,12 @@ function normalize(catalog: FalCatalog) {
       id: uniqueId(video.id || video.title, videoIds),
       channelId,
       title: video.title.trim() || `Cat clip ${index + 1}`,
-      views: video.views?.trim() || `${formatCount(12000 + index * 17000)} views`,
-      uploadedAgo: video.uploadedAgo.trim() || `${(index % 11) + 1} weeks ago`,
+      viewCount: parseViewCount(video.views?.trim() || `${formatCount(12000 + index * 17000)} views`),
+      uploadedAt: parseUploadedAgo(video.uploadedAgo.trim() || `${(index % 11) + 1} weeks ago`),
       duration: video.duration.trim() || `${4 + (index % 9)}:${String((index * 7) % 60).padStart(2, "0")}`,
       thumbnail: unsplash(CAT_PHOTOS[index % CAT_PHOTOS.length], "w=1280&h=720"),
       thumbnailAlt: video.thumbnailAlt.trim() || "A cat looking at the camera",
+      description: video.thumbnailAlt.trim() || "A cat looking at the camera",
       live: Boolean(video.live),
       overlay: video.overlay ? String(video.overlay) : null,
       categories: categories.length > 0 ? categories : [VIDEO_CATEGORY_OPTIONS[index % VIDEO_CATEGORY_OPTIONS.length]],
@@ -299,8 +299,7 @@ function normalize(catalog: FalCatalog) {
   }
   for (const channel of channelRows) {
     const count = videosByChannel.get(channel.id) ?? 0;
-    channel.videos = count;
-    channel.videoCount = `${count} videos`;
+    channel.videoCount = count;
   }
 
   const commentRows = (catalog.comments ?? [])

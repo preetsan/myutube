@@ -7,6 +7,7 @@ import {
   subscriptions,
   users,
   videoCategories,
+  videoContentColumns,
   videos,
 } from "@/lib/schema";
 
@@ -127,10 +128,11 @@ export async function listVideosPage(page: number) {
       title: videos.title,
       channelId: videos.channelId,
       channelName: channels.name,
-      views: videos.views,
-      uploadedAgo: videos.uploadedAgo,
+      viewCount: videos.viewCount,
+      uploadedAt: videos.uploadedAt,
       duration: videos.duration,
       live: videos.live,
+      isShort: videos.isShort,
     })
     .from(videos)
     .innerJoin(channels, eq(videos.channelId, channels.id))
@@ -141,7 +143,7 @@ export async function listVideosPage(page: number) {
 }
 
 export async function getVideoRecord(id: string) {
-  const [row] = await db.select().from(videos).where(eq(videos.id, id)).limit(1);
+  const [row] = await db.select(videoContentColumns()).from(videos).where(eq(videos.id, id)).limit(1);
   if (!row) {
     return undefined;
   }

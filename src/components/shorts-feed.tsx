@@ -6,10 +6,19 @@ import { useEffect } from "react";
 
 import { PlayIcon, VerifiedIcon } from "@/components/icons";
 import { AvatarImage } from "@/components/remote-image";
+import { ShortsViewTracker } from "@/components/shorts-view-tracker";
 import { SubscribeButton } from "@/components/subscribe-button";
-import { SHORTS, getChannel } from "@/lib/catalog";
+import type { Channel, Video } from "@/lib/catalog";
 
-export function ShortsFeed({ initialId }: { initialId?: string }) {
+export function ShortsFeed({
+  shorts,
+  channels,
+  initialId,
+}: {
+  shorts: Video[];
+  channels: Channel[];
+  initialId?: string;
+}) {
   useEffect(() => {
     if (!initialId) {
       return;
@@ -18,26 +27,54 @@ export function ShortsFeed({ initialId }: { initialId?: string }) {
     target?.scrollIntoView({ block: "start" });
   }, [initialId]);
 
+  if (shorts.length === 0) {
+    return (
+      <main className="bg-background px-6 py-16 text-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight">No shorts yet</h1>
+        <p className="mt-3 text-zinc-600 dark:text-zinc-400">
+          Shorts will show up here once they are in the catalog.
+        </p>
+      </main>
+    );
+  }
+
   return (
     <div className="h-[calc(100dvh-4rem)] snap-y snap-mandatory overflow-y-auto bg-black">
-      {SHORTS.map((short) => {
-        const channel = getChannel(short.channelId);
+      {shorts.map((short) => {
+        const channel = channels.find((item) => item.id === short.channelId);
+        if (!channel) {
+          return null;
+        }
         return (
           <article
             key={short.id}
             id={`short-${short.id}`}
             className="relative flex h-[calc(100dvh-4rem)] shrink-0 snap-start snap-always items-center justify-center"
           >
+            <ShortsViewTracker videoId={short.id} />
             <div className="relative h-full max-h-full w-full max-w-md overflow-hidden bg-zinc-900 sm:rounded-none lg:max-h-[calc(100dvh-4rem)]">
-              <Image
-                src={short.thumbnail}
-                alt={short.thumbnailAlt}
-                fill
-                sizes="(max-width: 768px) 100vw, 448px"
-                unoptimized
-                className="object-cover"
-                priority={short.id === initialId || short.id === SHORTS[0].id}
-              />
+              {short.sourceUrl ? (
+                <video
+                  className="absolute inset-0 h-full w-full object-cover"
+                  src={short.sourceUrl}
+                  poster={short.thumbnail}
+                  playsInline
+                  muted
+                  loop
+                  autoPlay={short.id === initialId || short.id === shorts[0]?.id}
+                  controls={false}
+                />
+              ) : (
+                <Image
+                  src={short.thumbnail}
+                  alt={short.thumbnailAlt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 448px"
+                  unoptimized
+                  className="object-cover"
+                  priority={short.id === initialId || short.id === shorts[0]?.id}
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/20" />
               <div className="absolute inset-0 grid place-items-center">
                 <span className="grid size-16 place-items-center rounded-full bg-black/55 text-white">
@@ -50,7 +87,7 @@ export function ShortsFeed({ initialId }: { initialId?: string }) {
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
                 <div className="min-w-0">
                   <p className="text-lg font-bold leading-tight">{short.title}</p>
-                  <p className="mt-1 text-sm text-white/80">{short.views} views</p>
+                  <p className="mt-1 text-sm text-white/80">{short.views}</p>
                   <Link
                     href={`/channel/${channel.id}`}
                     className="mt-3 flex min-w-0 items-center gap-2"

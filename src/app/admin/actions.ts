@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { CATEGORIES } from "@/lib/catalog";
+import { parseViewCount } from "@/lib/format";
 import { requireAdmin } from "@/lib/auth-guard";
 import { db } from "@/lib/db";
 import {
@@ -22,6 +23,8 @@ function revalidateAdmin() {
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
   revalidatePath("/watch/[id]", "page");
+  revalidatePath("/shorts/[id]", "page");
+  revalidatePath("/shorts");
   revalidatePath("/channel/[id]", "page");
   revalidatePath("/subscriptions");
 }
@@ -43,6 +46,22 @@ function required(formData: FormData, key: string, label = key) {
   const value = readString(formData, key);
   if (!value) {
     throw new Error(`${label} is required`);
+  }
+  return value;
+}
+
+function viewCountField(formData: FormData) {
+  return parseViewCount(required(formData, "viewCount", "Views"));
+}
+
+function uploadedAtField(formData: FormData) {
+  const raw = readString(formData, "uploadedAt");
+  if (!raw) {
+    return new Date();
+  }
+  const value = new Date(raw);
+  if (Number.isNaN(value.getTime())) {
+    throw new Error("Uploaded date is invalid");
   }
   return value;
 }
@@ -180,10 +199,8 @@ export async function createChannel(_state: ActionState, formData: FormData): Pr
       avatar: required(formData, "avatar", "Avatar URL"),
       banner: required(formData, "banner", "Banner URL"),
       tagline: required(formData, "tagline", "Tagline"),
-      subscribers: required(formData, "subscribers", "Subscribers label"),
       subscriberCount: intField(formData, "subscriberCount", "Subscriber count"),
-      videoCount: required(formData, "videoCount", "Video count label"),
-      videos: intField(formData, "videos", "Video count"),
+      videoCount: intField(formData, "videoCount", "Video count"),
       lastUploadDays: intField(formData, "lastUploadDays", "Last upload days"),
       verified: boolField(formData, "verified"),
       live: boolField(formData, "live"),
@@ -208,10 +225,8 @@ export async function updateChannel(_state: ActionState, formData: FormData): Pr
         avatar: required(formData, "avatar", "Avatar URL"),
         banner: required(formData, "banner", "Banner URL"),
         tagline: required(formData, "tagline", "Tagline"),
-        subscribers: required(formData, "subscribers", "Subscribers label"),
         subscriberCount: intField(formData, "subscriberCount", "Subscriber count"),
-        videoCount: required(formData, "videoCount", "Video count label"),
-        videos: intField(formData, "videos", "Video count"),
+        videoCount: intField(formData, "videoCount", "Video count"),
         lastUploadDays: intField(formData, "lastUploadDays", "Last upload days"),
         verified: boolField(formData, "verified"),
         live: boolField(formData, "live"),
@@ -243,21 +258,28 @@ export async function createVideo(_state: ActionState, formData: FormData): Prom
     if (!id) {
       throw new Error("Id is required");
     }
+    const isShort = boolField(formData, "isShort");
+    const categories = selectedCategories(formData);
+    if (isShort && !categories.includes("Shorts")) {
+      categories.push("Shorts");
+    }
     await db.insert(videos).values({
       id,
       channelId: required(formData, "channelId", "Channel"),
       title,
-      views: required(formData, "views", "Views"),
-      uploadedAgo: required(formData, "uploadedAgo", "Uploaded"),
+      viewCount: viewCountField(formData),
+      uploadedAt: uploadedAtField(formData),
       duration: required(formData, "duration", "Duration"),
       thumbnail: required(formData, "thumbnail", "Thumbnail URL"),
       thumbnailAlt: required(formData, "thumbnailAlt", "Thumbnail alt"),
+      description: optionalText(formData, "description") ?? "",
       script: optionalText(formData, "script") ?? "",
       sourceUrl: optionalText(formData, "sourceUrl") ?? "",
       live: boolField(formData, "live"),
+      isShort,
       overlay: optionalText(formData, "overlay"),
     });
-    await replaceVideoCategories(id, selectedCategories(formData));
+    await replaceVideoCategories(id, categories);
   } catch (error) {
     return fail(error);
   }
@@ -269,23 +291,30 @@ export async function updateVideo(_state: ActionState, formData: FormData): Prom
   await requireAdmin();
   try {
     const id = required(formData, "id", "Id");
+    const isShort = boolField(formData, "isShort");
+    const categories = selectedCategories(formData);
+    if (isShort && !categories.includes("Shorts")) {
+      categories.push("Shorts");
+    }
     await db
       .update(videos)
       .set({
         channelId: required(formData, "channelId", "Channel"),
         title: required(formData, "title", "Title"),
-        views: required(formData, "views", "Views"),
-        uploadedAgo: required(formData, "uploadedAgo", "Uploaded"),
+        viewCount: viewCountField(formData),
+        uploadedAt: uploadedAtField(formData),
         duration: required(formData, "duration", "Duration"),
         thumbnail: required(formData, "thumbnail", "Thumbnail URL"),
         thumbnailAlt: required(formData, "thumbnailAlt", "Thumbnail alt"),
+        description: optionalText(formData, "description") ?? "",
         script: optionalText(formData, "script") ?? "",
         sourceUrl: optionalText(formData, "sourceUrl") ?? "",
         live: boolField(formData, "live"),
+        isShort,
         overlay: optionalText(formData, "overlay"),
       })
       .where(eq(videos.id, id));
-    await replaceVideoCategories(id, selectedCategories(formData));
+    await replaceVideoCategories(id, categories);
   } catch (error) {
     return fail(error);
   }

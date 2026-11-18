@@ -1,10 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { PlayIcon, VerifiedIcon } from "@/components/icons";
+import { RecordView } from "@/components/record-view";
+import { RelativeTime } from "@/components/relative-time";
 import { AvatarImage } from "@/components/remote-image";
 import { SubscribeButton } from "@/components/subscribe-button";
 import type { Channel, Video } from "@/lib/catalog";
+import { formatSubscriberLabel } from "@/lib/format";
 import type { VideoComment } from "@/lib/queries";
 
 export function WatchPage({
@@ -15,13 +19,14 @@ export function WatchPage({
 }: {
   video: Video;
   channel: Channel;
-  related: { video: Video; channel: Channel }[];
+  related: ReactNode;
   comments?: VideoComment[];
 }) {
-  const isShort = video.categories.includes("Shorts");
+  const isShort = Boolean(video.isShort) || video.categories.includes("Shorts");
 
   return (
     <main className="bg-background px-4 py-6 text-foreground sm:px-6 lg:px-8">
+      <RecordView videoId={video.id} />
       <div className="mx-auto grid max-w-[1600px] gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section>
           <div
@@ -87,7 +92,7 @@ export function WatchPage({
                   ) : null}
                 </span>
                 <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                  {channel.subscribers}
+                  {formatSubscriberLabel(channel.subscriberCount)}
                 </span>
               </span>
             </Link>
@@ -101,9 +106,9 @@ export function WatchPage({
 
           <div className="mt-4 rounded-2xl bg-zinc-100 px-4 py-3 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
             <p className="font-medium text-zinc-900 dark:text-zinc-100">
-              {video.views} · {video.uploadedAgo}
+              {video.views} · <RelativeTime at={video.uploadedAt} fallback={video.uploadedAgo} />
             </p>
-            <p className="mt-2 leading-6">{video.thumbnailAlt}</p>
+            <p className="mt-2 leading-6">{video.description || video.thumbnailAlt}</p>
           </div>
 
           {comments.length > 0 ? (
@@ -139,44 +144,83 @@ export function WatchPage({
           ) : null}
         </section>
 
-        <aside aria-label="Related videos">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
-            More cat videos
-          </h2>
-          <ul className="space-y-3">
-            {related.map(({ video: item, channel: itemChannel }) => (
-                <li key={item.id}>
-                  <Link href={`/watch/${item.id}`} className="flex gap-3">
-                    <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
-                      <Image
-                        src={item.thumbnail}
-                        alt={item.thumbnailAlt}
-                        fill
-                        sizes="160px"
-                        unoptimized
-                        className="object-cover"
-                      />
-                      <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1 py-px text-[11px] text-white">
-                        {item.duration}
-                      </span>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="line-clamp-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                        {item.title}
-                      </span>
-                      <span className="mt-1 block text-xs text-zinc-600 dark:text-zinc-400">
-                        {itemChannel.name}
-                      </span>
-                      <span className="block text-xs text-zinc-500">
-                        {item.views} · {item.uploadedAgo}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-            ))}
-          </ul>
-        </aside>
+        <aside aria-label="Related videos">{related}</aside>
       </div>
     </main>
+  );
+}
+
+export function RelatedVideosSkeleton() {
+  return (
+    <RelatedVideosShell>
+      <ul className="space-y-3">
+        {Array.from({ length: 6 }, (_, index) => (
+          <li key={index} className="flex gap-3">
+            <span className="aspect-video w-40 shrink-0 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+            <span className="min-w-0 flex-1 space-y-2 py-0.5">
+              <span className="block h-4 w-full animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+              <span className="block h-3 w-2/3 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </RelatedVideosShell>
+  );
+}
+
+export function RelatedVideosList({
+  related,
+}: {
+  related: { video: Video; channel: Channel }[];
+}) {
+  return (
+    <RelatedVideosShell>
+      <ul className="space-y-3">
+        {related.map(({ video: item, channel: itemChannel }) => (
+          <li key={item.id}>
+            <Link href={`/watch/${item.id}`} className="flex gap-3">
+              <span className="relative aspect-video w-40 shrink-0 overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
+                <Image
+                  src={item.thumbnail}
+                  alt={item.thumbnailAlt}
+                  fill
+                  sizes="160px"
+                  unoptimized
+                  className="object-cover"
+                />
+                <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1 py-px text-[11px] text-white">
+                  {item.duration}
+                </span>
+              </span>
+              <span className="min-w-0">
+                <span className="line-clamp-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  {item.title}
+                </span>
+                <span className="mt-1 block text-xs text-zinc-600 dark:text-zinc-400">
+                  {itemChannel.name}
+                </span>
+                <span className="block text-xs text-zinc-500">
+                  {item.views} · <RelativeTime at={item.uploadedAt} fallback={item.uploadedAgo} />
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </RelatedVideosShell>
+  );
+}
+
+function RelatedVideosShell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <h2 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        More cat videos
+      </h2>
+      <p className="mb-3 text-xs text-zinc-500 dark:text-zinc-400">
+        Closest CLIP match across title, description, and thumbnail.
+      </p>
+      {children}
+    </>
   );
 }

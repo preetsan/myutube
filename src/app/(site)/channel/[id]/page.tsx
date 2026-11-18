@@ -3,12 +3,17 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { ChannelProfile } from "@/components/channel-profile";
-import { shortsForChannel } from "@/lib/catalog";
-import { getChannelById, listChannels, videosForChannelId } from "@/lib/queries";
+import { formatSubscriberLabel } from "@/lib/format";
+import {
+  getChannelById,
+  listChannelIds,
+  shortsForChannelId,
+  videosForChannelId,
+} from "@/lib/queries";
 
 export async function generateStaticParams() {
-  const dbChannels = await listChannels();
-  return dbChannels.map((channel) => ({ id: channel.id }));
+  const ids = await listChannelIds();
+  return ids.map((id) => ({ id }));
 }
 
 export async function generateMetadata({
@@ -21,7 +26,7 @@ export async function generateMetadata({
   }
   return {
     title: channel.name,
-    description: `${channel.tagline} · ${channel.subscribers} on myutube`,
+    description: `${channel.tagline} · ${formatSubscriberLabel(channel.subscriberCount)} on myutube`,
   };
 }
 
@@ -49,13 +54,12 @@ async function ChannelFromDb({ params }: PageProps<"/channel/[id]">) {
     );
   }
 
-  return (
-    <ChannelProfile
-      channel={channel}
-      videos={await videosForChannelId(channel.id)}
-      shorts={shortsForChannel(channel.id)}
-    />
-  );
+  const [videos, shorts] = await Promise.all([
+    videosForChannelId(channel.id),
+    shortsForChannelId(channel.id),
+  ]);
+
+  return <ChannelProfile channel={channel} videos={videos} shorts={shorts} />;
 }
 
 export default function ChannelPage(props: PageProps<"/channel/[id]">) {

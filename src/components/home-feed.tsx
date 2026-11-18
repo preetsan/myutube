@@ -10,10 +10,10 @@ import {
   PlayIcon,
   VerifiedIcon,
 } from "@/components/icons";
+import { RelativeTime } from "@/components/relative-time";
 import { AvatarImage } from "@/components/remote-image";
 import {
   CATEGORIES,
-  SHORTS,
   filterVideos,
   type Category,
   type Channel,
@@ -22,10 +22,14 @@ import {
 
 export function HomeFeed({
   videos: catalogVideos,
+  shorts: catalogShorts = [],
   channels,
+  query = "",
 }: {
   videos: Video[];
+  shorts?: Video[];
   channels: Channel[];
+  query?: string;
 }) {
   const [category, setCategory] = useState<Category>("All");
   const channelById = useMemo(
@@ -34,14 +38,24 @@ export function HomeFeed({
   );
 
   const videos = useMemo(
-    () => filterVideos(catalogVideos, category),
-    [catalogVideos, category],
+    () => (query ? catalogVideos : filterVideos(catalogVideos, category)),
+    [catalogVideos, category, query],
   );
-  const shorts = useMemo(() => filterVideos(SHORTS, category), [category]);
-  const showShorts = category === "All" || category === "Shorts" || shorts.length > 0;
+  const shorts = useMemo(() => filterVideos(catalogShorts, category), [catalogShorts, category]);
+  const showShorts =
+    !query && (category === "All" || category === "Shorts" || shorts.length > 0);
 
   return (
     <main className="mx-auto w-full max-w-[1400px] px-4 py-4 sm:px-6">
+      {query ? (
+        <div className="mb-4">
+          <h1 className="text-xl font-bold tracking-tight">Results for “{query}”</h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+            Title text matches first, then CLIP similarity across title, description, and thumbnail.
+          </p>
+        </div>
+      ) : null}
+      {query ? null : (
       <div className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
         <div className="flex min-w-max gap-2">
           {CATEGORIES.map((item) => {
@@ -64,19 +78,21 @@ export function HomeFeed({
           })}
         </div>
       </div>
+      )}
 
       {videos.length > 0 ? (
-        <section aria-label="Recommended videos">
+        <section aria-label={query ? "Search results" : "Recommended videos"}>
           <ul className="grid gap-x-4 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
             {videos.map((video) => {
               const channel = channelById.get(video.channelId);
               if (!channel) {
                 return null;
               }
+              const href = video.isShort ? `/shorts/${video.id}` : `/watch/${video.id}`;
               return (
                 <li key={video.id}>
                   <article className="group">
-                    <Link href={`/watch/${video.id}`} className="block">
+                    <Link href={href} className="block">
                       <div className="relative aspect-video overflow-hidden rounded-2xl bg-zinc-200 dark:bg-zinc-800">
                         <Image
                           src={video.thumbnail}
@@ -112,7 +128,7 @@ export function HomeFeed({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start gap-2">
                           <h2 className="line-clamp-2 text-[15px] font-semibold leading-5 text-zinc-900 dark:text-zinc-100">
-                            <Link href={`/watch/${video.id}`}>{video.title}</Link>
+                            <Link href={href}>{video.title}</Link>
                           </h2>
                           <button
                             type="button"
@@ -134,7 +150,8 @@ export function HomeFeed({
                           ) : null}
                         </p>
                         <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                          {video.views} · {video.uploadedAgo}
+                          {video.views} ·{" "}
+                          <RelativeTime at={video.uploadedAt} fallback={video.uploadedAgo} />
                         </p>
                       </div>
                     </div>
@@ -144,6 +161,10 @@ export function HomeFeed({
             })}
           </ul>
         </section>
+      ) : query ? (
+        <p className="rounded-2xl bg-zinc-50 px-4 py-10 text-center text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+          No CLIP matches for “{query}”. Try a different description of the scene.
+        </p>
       ) : category !== "Shorts" ? (
         <p className="rounded-2xl bg-zinc-50 px-4 py-10 text-center text-sm text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
           No long-form videos in {category} yet. Try another vibe.

@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { RelativeTime } from "@/components/relative-time";
 import { AvatarImage, OptionalFillImage } from "@/components/remote-image";
 import { SubscribeButton } from "@/components/subscribe-button";
 import { VerifiedIcon } from "@/components/icons";
 import type { Channel, Video } from "@/lib/catalog";
+import { formatSubscriberLabel, formatVideoLabel } from "@/lib/format";
 
 function VideoTile({ video }: { video: Video }) {
   return (
@@ -27,7 +29,7 @@ function VideoTile({ video }: { video: Video }) {
           {video.title}
         </h3>
         <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-          {video.views} · {video.uploadedAgo}
+          {video.views} · <RelativeTime at={video.uploadedAt} fallback={video.uploadedAgo} />
         </p>
       </Link>
     </article>
@@ -67,7 +69,8 @@ export function ChannelProfile({
               ) : null}
             </h1>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              {channel.handle} · {channel.subscribers} · {channel.videoCount}
+              {channel.handle} · {formatSubscriberLabel(channel.subscriberCount)} ·{" "}
+              {formatVideoLabel(channel.videoCount)}
             </p>
             <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
               {channel.tagline}
@@ -162,7 +165,8 @@ export function ChannelProfile({
           <h2 className="mb-3 text-lg font-semibold">About</h2>
           <p className="max-w-2xl text-sm leading-6 text-zinc-600 dark:text-zinc-400">
             {channel.tagline}. {channel.name} is a cat channel on myutube with{" "}
-            {channel.subscribers.toLowerCase()} and {channel.videoCount}.
+            {formatSubscriberLabel(channel.subscriberCount).toLowerCase()} and{" "}
+            {formatVideoLabel(channel.videoCount)}.
           </p>
         </section>
       </div>

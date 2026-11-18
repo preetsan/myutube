@@ -1,10 +1,15 @@
-import { asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { cache } from "react";
 
 import type { Category, Channel, Video } from "@/lib/catalog";
 import { getAuthSession } from "@/lib/auth-guard";
 import { CURRENT_USER_ID, FALLBACK_CURRENT_USER, type CurrentUser } from "@/lib/constants";
+import { formatViewLabel } from "@/lib/format";
+import { clipQueryEnabled } from "@/lib/clip-query";
+import { embedClipText, vectorLiteral } from "@/lib/clip-text";
 import { db } from "@/lib/db";
-import { channels, comments, subscriptions, users, videoCategories, videos } from "@/lib/schema";
+import { channels, comments, subscriptions, users, videoCategories, videoContentColumns, videos } from "@/lib/schema";
 
 export type VideoComment = {
   id: number;
@@ -25,10 +30,8 @@ function toChannel(
     avatar: row.avatar,
     banner: row.banner,
     tagline: row.tagline,
-    subscribers: row.subscribers,
     subscriberCount: row.subscriberCount,
     videoCount: row.videoCount,
-    videos: row.videos,
     lastUploadDays: row.lastUploadDays,
     verified: row.verified || undefined,
     live: row.live || undefined,
@@ -38,33 +41,40 @@ function toChannel(
 }
 
 function toVideo(
-  row: typeof videos.$inferSelect,
+  row: Omit<
+    typeof videos.$inferSelect,
+    "thumbnailEmbedding" | "titleEmbedding" | "descriptionEmbedding"
+  >,
   categories: Category[],
 ): Video {
   return {
     id: row.id,
     title: row.title,
     channelId: row.channelId,
-    views: row.views,
-    uploadedAgo: row.uploadedAgo,
+    views: formatViewLabel(row.viewCount),
+    uploadedAgo: "",
+    uploadedAt:
+      row.uploadedAt instanceof Date ? row.uploadedAt.toISOString() : String(row.uploadedAt),
     duration: row.duration,
     thumbnail: row.thumbnail,
     thumbnailAlt: row.thumbnailAlt,
+    description: row.description || undefined,
     categories,
     script: row.script || undefined,
     sourceUrl: row.sourceUrl || undefined,
     live: row.live || undefined,
+    isShort: row.isShort || undefined,
     overlay: row.overlay ?? undefined,
   };
 }
 
-async function subscribedIdsFor(userId: string) {
+const subscribedIdsFor = cache(async (userId: string) => {
   const rows = await db
     .select({ channelId: subscriptions.channelId })
     .from(subscriptions)
     .where(eq(subscriptions.userId, userId));
   return new Set(rows.map((row) => row.channelId));
-}
+});
 
 async function categoriesByVideo(videoIds: string[]) {
   const map = new Map<string, Category[]>();
@@ -83,10 +93,10 @@ async function categoriesByVideo(videoIds: string[]) {
   return map;
 }
 
-export async function getViewerId() {
+export const getViewerId = cache(async () => {
   const session = await getAuthSession();
   return session?.user.id ?? CURRENT_USER_ID;
-}
+});
 
 export async function getCurrentUser(): Promise<CurrentUser> {
   const session = await getAuthSession();
@@ -115,12 +125,10 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 
 export async function getSidebarChannels() {
   const viewerId = await getViewerId();
-  const subscribed = await subscribedIdsFor(viewerId);
-  const rows = await db
-    .select()
-    .from(channels)
-    .orderBy(desc(channels.subscriberCount))
-    .limit(16);
+  const [subscribed, rows] = await Promise.all([
+    subscribedIdsFor(viewerId),
+    db.select().from(channels).orderBy(desc(channels.subscriberCount)).limit(16),
+  ]);
   const followed = rows.filter((row) => subscribed.has(row.id));
   const rest = rows.filter((row) => !subscribed.has(row.id));
   return [...followed, ...rest].slice(0, 7).map((row) =>
@@ -129,6 +137,27 @@ export async function getSidebarChannels() {
       owned: row.ownerId === viewerId,
     }),
   );
+}
+
+export async function listChannelIds() {
+  const rows = await db.select({ id: channels.id }).from(channels);
+  return rows.map((row) => row.id);
+}
+
+export async function listVideoIds() {
+  const rows = await db
+    .select({ id: videos.id })
+    .from(videos)
+    .where(eq(videos.isShort, false));
+  return rows.map((row) => row.id);
+}
+
+export async function listShortIds() {
+  const rows = await db
+    .select({ id: videos.id })
+    .from(videos)
+    .where(eq(videos.isShort, true));
+  return rows.map((row) => row.id);
 }
 
 export async function listChannels() {
@@ -143,7 +172,7 @@ export async function listChannels() {
   );
 }
 
-export async function getChannelById(id: string) {
+export const getChannelById = cache(async (id: string) => {
   const [row] = await db.select().from(channels).where(eq(channels.id, id)).limit(1);
   if (!row) {
     return undefined;
@@ -154,48 +183,184 @@ export async function getChannelById(id: string) {
     subscribed: subscribed.has(row.id),
     owned: row.ownerId === viewerId,
   });
-}
+});
 
-export async function listVideos(): Promise<Video[]> {
-  const rows = await db.select().from(videos);
+async function mapVideos(
+  rows: Omit<
+    typeof videos.$inferSelect,
+    "thumbnailEmbedding" | "titleEmbedding" | "descriptionEmbedding"
+  >[],
+) {
   const cats = await categoriesByVideo(rows.map((row) => row.id));
   return rows.map((row) => toVideo(row, cats.get(row.id) ?? []));
 }
 
-export async function getVideoById(id: string) {
-  const [row] = await db.select().from(videos).where(eq(videos.id, id)).limit(1);
+export async function listVideos(): Promise<Video[]> {
+  const rows = await db
+    .select(videoContentColumns())
+    .from(videos)
+    .where(eq(videos.isShort, false));
+  return mapVideos(rows);
+}
+
+export async function listShorts(): Promise<Video[]> {
+  const rows = await db
+    .select(videoContentColumns())
+    .from(videos)
+    .where(eq(videos.isShort, true))
+    .orderBy(desc(videos.uploadedAt));
+  return mapVideos(rows);
+}
+
+function likeContains(value: string) {
+  return `%${value.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
+function titlePhraseRank(query: string) {
+  return sql<number>`(case when ${videos.title} ilike ${likeContains(query)} escape '\\' then 0 else 1 end)`;
+}
+
+function titleTokenRank(query: string) {
+  const tokens = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((token) => token.length > 1);
+  if (tokens.length === 0) {
+    return sql<number>`1`;
+  }
+  const matches = tokens.map(
+    (token) => sql`${videos.title} ilike ${likeContains(token)} escape '\\'`,
+  );
+  return sql<number>`(case when ${sql.join(matches, sql` and `)} then 0 else 1 end)`;
+}
+
+function descriptionPhraseRank(query: string) {
+  return sql<number>`(case when ${videos.description} ilike ${likeContains(query)} escape '\\' then 0 else 1 end)`;
+}
+
+async function searchVideosLexical(query: string): Promise<Video[]> {
+  const rows = await db
+    .select(videoContentColumns())
+    .from(videos)
+    .orderBy(titlePhraseRank(query), titleTokenRank(query), descriptionPhraseRank(query))
+    .limit(24);
+  const cats = await categoriesByVideo(rows.map((row) => row.id));
+  return rows.map((row) => toVideo(row, cats.get(row.id) ?? []));
+}
+
+export async function searchVideos(query: string): Promise<Video[]> {
+  if (!clipQueryEnabled()) {
+    return searchVideosLexical(query);
+  }
+  try {
+    const embedding = await embedClipText(query);
+    const vec = sql.raw(vectorLiteral(embedding));
+    const titleDistance = sql<number>`${videos.titleEmbedding} <=> ${vec}`;
+    const clipDistance = sql<number>`least(
+      ${videos.titleEmbedding} <=> ${vec},
+      ${videos.descriptionEmbedding} <=> ${vec},
+      ${videos.thumbnailEmbedding} <=> ${vec}
+    )`;
+    const rows = await db
+      .select({
+        ...videoContentColumns(),
+        clipDistance,
+      })
+      .from(videos)
+      .where(sql`${clipDistance} is not null`)
+      .orderBy(
+        titlePhraseRank(query),
+        titleTokenRank(query),
+        descriptionPhraseRank(query),
+        titleDistance,
+        clipDistance,
+      )
+      .limit(24);
+    const cats = await categoriesByVideo(rows.map((row) => row.id));
+    return rows.map((row) => toVideo(row, cats.get(row.id) ?? []));
+  } catch {
+    return searchVideosLexical(query);
+  }
+}
+
+export const getVideoById = cache(async (id: string) => {
+  const [row] = await db.select(videoContentColumns()).from(videos).where(eq(videos.id, id)).limit(1);
   if (!row) {
     return undefined;
   }
   const cats = await categoriesByVideo([row.id]);
   return toVideo(row, cats.get(row.id) ?? []);
-}
+});
 
 export async function videosForChannelId(channelId: string) {
-  const rows = await db.select().from(videos).where(eq(videos.channelId, channelId));
-  const cats = await categoriesByVideo(rows.map((row) => row.id));
-  return rows.map((row) => toVideo(row, cats.get(row.id) ?? []));
+  const rows = await db
+    .select(videoContentColumns())
+    .from(videos)
+    .where(and(eq(videos.channelId, channelId), eq(videos.isShort, false)));
+  return mapVideos(rows);
+}
+
+export async function shortsForChannelId(channelId: string) {
+  const rows = await db
+    .select(videoContentColumns())
+    .from(videos)
+    .where(and(eq(videos.channelId, channelId), eq(videos.isShort, true)))
+    .orderBy(desc(videos.uploadedAt));
+  return mapVideos(rows);
+}
+
+function clipFacetDistance(
+  left: Pick<typeof videos.$inferSelect, "titleEmbedding" | "descriptionEmbedding" | "thumbnailEmbedding">,
+  right: Pick<typeof videos.$inferSelect, "titleEmbedding" | "descriptionEmbedding" | "thumbnailEmbedding">,
+) {
+  return sql<number>`least(
+    ${left.titleEmbedding} <=> ${right.titleEmbedding},
+    ${left.titleEmbedding} <=> ${right.descriptionEmbedding},
+    ${left.titleEmbedding} <=> ${right.thumbnailEmbedding},
+    ${left.descriptionEmbedding} <=> ${right.titleEmbedding},
+    ${left.descriptionEmbedding} <=> ${right.descriptionEmbedding},
+    ${left.descriptionEmbedding} <=> ${right.thumbnailEmbedding},
+    ${left.thumbnailEmbedding} <=> ${right.titleEmbedding},
+    ${left.thumbnailEmbedding} <=> ${right.descriptionEmbedding},
+    ${left.thumbnailEmbedding} <=> ${right.thumbnailEmbedding}
+  )`;
 }
 
 export async function relatedVideosById(videoId: string) {
-  const rows = await db.select().from(videos).where(ne(videos.id, videoId));
-  const cats = await categoriesByVideo(rows.map((row) => row.id));
-  const channelRows = await db.select().from(channels);
-  const viewerId = await getViewerId();
-  const subscribed = await subscribedIdsFor(viewerId);
-  const channelMap = new Map(
-    channelRows.map((row) => [
-      row.id,
-      toChannel(row, {
-        subscribed: subscribed.has(row.id),
-        owned: row.ownerId === viewerId,
-      }),
-    ]),
-  );
+  const current = alias(videos, "current_video");
+  const related = alias(videos, "related_video");
+  const {
+    thumbnailEmbedding: _thumbnailEmbedding,
+    titleEmbedding: _titleEmbedding,
+    descriptionEmbedding: _descriptionEmbedding,
+    ...relatedColumns
+  } = getTableColumns(related);
+  const distance = clipFacetDistance(related, current);
+  const rows = await db
+    .select({
+      ...relatedColumns,
+      distance,
+      relatedChannel: channels,
+    })
+    .from(related)
+    .innerJoin(current, eq(current.id, videoId))
+    .innerJoin(channels, eq(related.channelId, channels.id))
+    .where(and(ne(related.id, videoId), eq(related.isShort, false), sql`${distance} is not null`))
+    .orderBy(distance)
+    .limit(20);
   return rows.map((row) => ({
-    video: toVideo(row, cats.get(row.id) ?? []),
-    channel: channelMap.get(row.channelId),
+    video: toVideo(row, []),
+    channel: toChannel(row.relatedChannel, { subscribed: false, owned: false }),
   }));
+}
+
+export async function incrementVideoView(videoId: string) {
+  const [row] = await db
+    .update(videos)
+    .set({ viewCount: sql`${videos.viewCount} + 1` })
+    .where(eq(videos.id, videoId))
+    .returning({ viewCount: videos.viewCount });
+  return row?.viewCount;
 }
 
 export async function commentsForVideo(videoId: string): Promise<VideoComment[]> {

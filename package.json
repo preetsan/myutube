@@ -19,10 +19,22 @@
     "db:seed:fal": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/generate-and-seed.mts",
     "db:mock": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-users.mts",
     "db:mock:videos": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-videos.mts",
-    "db:mock:render": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-render.mts"
+    "db:mock:render": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/mock-render.mts",
+    "db:media": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/localize-media.mts",
+    "db:clip": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/migrate-clip.mts",
+    "db:counts": "node --experimental-strip-types --env-file=.env scripts/migrate-channel-counts.mts",
+    "db:video-meta": "node --experimental-strip-types --env-file=.env scripts/migrate-video-meta.mts",
+    "db:shorts": "node --experimental-strip-types --env-file=.env scripts/migrate-shorts.mts",
+    "db:embed": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/embed-videos.mts",
+    "db:videos": "node --experimental-strip-types --env-file=.env scripts/list-videos.mts",
+    "db:showcase": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/showcase-track-b.mts",
+    "db:showcase:dry": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/showcase-track-b.mts --dry-run",
+    "db:showcase:shorts": "node --use-system-ca --experimental-strip-types --env-file=.env scripts/showcase-track-b.mts --shorts-only",
+    "db:r2": "node --experimental-strip-types --env-file=.env scripts/publish-r2.mts"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.15",
+    "@huggingface/transformers": "^4.3.2",
     "better-auth": "^1.7.15",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.2",

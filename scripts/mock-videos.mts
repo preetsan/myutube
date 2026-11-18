@@ -3,14 +3,16 @@ import { z } from "zod";
 
 import { CATEGORIES } from "../src/lib/catalog.ts";
 import { CURRENT_USER_ID } from "../src/lib/constants.ts";
-import { formatCount, slugify } from "./cat-media.mts";
+import { slugify } from "./cat-media.mts";
 import { client, db } from "./db.mts";
+import { embedAndStoreVideo } from "./embed-videos.mts";
+import { falKey, generateThumbnail, SEEDREAM_MODEL } from "./fal-images.mts";
+import { saveRemoteFile } from "./local-media.mts";
 import { generateClip, SEEDANCE_MODEL } from "./seedance.mts";
 import { channels, videoCategories, videos } from "../src/lib/schema.ts";
 
 const FAL_URL = "https://fal.run/openrouter/router";
 const FAL_MODEL = "google/gemini-3.5-flash";
-const SEEDREAM_URL = "https://fal.run/bytedance/seedream/v5/lite/text-to-image";
 const VIDEO_DURATION = "0:06";
 const VIDEO_CATEGORY_OPTIONS = CATEGORIES.filter((item) => item !== "All" && item !== "Shorts");
 
@@ -61,6 +63,7 @@ const mockVideoSchema = z
     thumbnail_prompt: z.unknown().optional(),
     thumbnailAlt: z.unknown().optional(),
     thumbnail_alt: z.unknown().optional(),
+    description: z.unknown().optional(),
     categories: z.unknown().optional(),
   })
   .transform((video) => ({
@@ -71,6 +74,7 @@ const mockVideoSchema = z
     story: asText(video.story) || asText(video.storyType) || asText(video.story_type),
     thumbnailPrompt: asText(video.thumbnailPrompt) || asText(video.thumbnail_prompt),
     thumbnailAlt: asText(video.thumbnailAlt) || asText(video.thumbnail_alt),
+    description: asText(video.description),
     categories: asStringList(video.categories),
   }))
   .pipe(
@@ -82,6 +86,7 @@ const mockVideoSchema = z
       story: z.string().min(1),
       thumbnailPrompt: z.string().min(1),
       thumbnailAlt: z.string().min(1),
+      description: z.string(),
       categories: z.array(z.string()),
     }),
   );
@@ -89,16 +94,6 @@ const mockVideoSchema = z
 const mockVideoCatalogSchema = z.object({
   videos: z.array(mockVideoSchema).min(1),
 });
-
-function falKey() {
-  const key = (process.env.FAL_KEY ?? process.env.FAL_API_KEY ?? "")
-    .trim()
-    .replace(/^["']|["']$/g, "");
-  if (!key) {
-    throw new Error("FAL_KEY is not set in the environment file");
-  }
-  return key;
-}
 
 function parseCount(argv: string[]) {
   const raw = argv.find((arg) => /^\d+$/.test(arg));
@@ -144,7 +139,8 @@ async function falGenerate(count: number) {
       system_prompt:
         "You write synthetic funny cat short-video catalog data. Reply with a single JSON object only. No markdown and no image URLs.",
       prompt: `Create JSON for ${count} original 5-second funny cat video(s) for myutube.
-Each video must include: kebab-case id, title (YouTube-style name), script, style, story, thumbnailPrompt, thumbnailAlt, categories.
+Each video must include: kebab-case id, title (YouTube-style name), description, script, style, story, thumbnailPrompt, thumbnailAlt, categories.
+description is a 1-3 sentence YouTube-style video description of the joke and the cat.
 script is a timed 5-second shoot script (beats at 0s, 2s, 4s, and a punchline at 5s). Funny, visual, no dialogue walls.
 Vary style across the batch from photorealism to anime (also cinematic, clay, watercolor, pixel art, 3D, comic as needed). Do not repeat the same style if count > 1.
 Vary story across slice of life to medieval fantasy (also sci-fi, heist, sports, cooking, office, noir as needed). Do not repeat the same story type if count > 1.
@@ -179,34 +175,6 @@ Return {"videos":[]}.`,
     );
   }
   return result.data;
-}
-
-async function generateThumbnail(prompt: string) {
-  const response = await fetch(SEEDREAM_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Key ${falKey()}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      prompt,
-      image_size: "landscape_16_9",
-      num_images: 1,
-      max_images: 1,
-      sequential_image_generation: "disabled",
-      output_format: "jpeg",
-    }),
-  });
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 300);
-    throw new Error(`Seedream request failed (${response.status}): ${detail}`);
-  }
-  const payload = (await response.json()) as { images?: { url?: string }[] };
-  const url = payload.images?.[0]?.url;
-  if (!url) {
-    throw new Error("Seedream returned no image URL");
-  }
-  return url;
 }
 
 function uniqueId(base: string, used: Set<string>) {
@@ -263,11 +231,12 @@ for (const [index, video] of catalog.videos.slice(0, count).entries()) {
     id: uniqueId(video.id || video.title, usedIds),
     channelId: channel.id,
     title: video.title.trim(),
-    views: `${formatCount(views)} views`,
-    uploadedAgo: "1 day ago",
+    viewCount: views,
+    uploadedAt: new Date(),
     duration: VIDEO_DURATION,
     thumbnail,
     thumbnailAlt: video.thumbnailAlt.trim(),
+    description: video.description.trim() || video.thumbnailAlt.trim(),
     script: `Style: ${video.style.trim()}\nStory: ${video.story.trim()}\n\n${video.script.trim()}`,
     sourceUrl: "",
     live: false,
@@ -292,17 +261,28 @@ await db.insert(videoCategories).values(
 );
 
 for (const video of videoRows) {
-  const sourceUrl = await generateClip(video.script, video.thumbnail);
+  const remoteClip = await generateClip(video.script, video.thumbnail, video.id);
+  const thumbnail = await saveRemoteFile(video.thumbnail, "thumbs", video.id, "jpg");
+  const sourceUrl = await saveRemoteFile(remoteClip, "videos", video.id, "mp4");
+  video.thumbnail = thumbnail;
   video.sourceUrl = sourceUrl;
-  await db.update(videos).set({ sourceUrl, duration: VIDEO_DURATION }).where(eq(videos.id, video.id));
+  await db
+    .update(videos)
+    .set({ thumbnail, sourceUrl, duration: VIDEO_DURATION })
+    .where(eq(videos.id, video.id));
+  await embedAndStoreVideo({
+    id: video.id,
+    title: video.title,
+    description: video.description,
+    thumbnail,
+  });
 }
 
-const nextCount = channel.videos + videoRows.length;
+const nextCount = channel.videoCount + videoRows.length;
 await db
   .update(channels)
   .set({
-    videos: nextCount,
-    videoCount: `${nextCount} videos`,
+    videoCount: nextCount,
     lastUploadDays: 1,
   })
   .where(eq(channels.id, channel.id));
@@ -310,7 +290,7 @@ await db
 console.log(
   JSON.stringify({
     model: FAL_MODEL,
-    imageModel: "bytedance/seedream/v5/lite/text-to-image",
+    imageModel: SEEDREAM_MODEL,
     videoModel: SEEDANCE_MODEL,
     channelId: channel.id,
     requested: count,

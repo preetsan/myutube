@@ -21,6 +21,7 @@ import {
   updateVideoCategory,
 } from "@/app/admin/actions";
 import { CATEGORIES } from "@/lib/catalog";
+import { toDatetimeLocalValue } from "@/lib/format";
 import type { channels, comments, users, videos } from "@/lib/schema";
 
 type Option = { value: string; label: string };
@@ -74,13 +75,6 @@ export function ChannelForm({
       <TextField name="banner" label="Banner URL" defaultValue={channel?.banner} required />
       <TextField name="tagline" label="Tagline" defaultValue={channel?.tagline} required />
       <TextField
-        name="subscribers"
-        label="Subscribers label"
-        defaultValue={channel?.subscribers}
-        required
-        hint="Display text such as 3.2M subscribers"
-      />
-      <TextField
         name="subscriberCount"
         label="Subscriber count"
         type="number"
@@ -89,15 +83,9 @@ export function ChannelForm({
       />
       <TextField
         name="videoCount"
-        label="Video count label"
-        defaultValue={channel?.videoCount ?? "0 videos"}
-        required
-      />
-      <TextField
-        name="videos"
         label="Video count"
         type="number"
-        defaultValue={channel?.videos ?? 0}
+        defaultValue={channel?.videoCount ?? 0}
         required
       />
       <TextField
@@ -119,7 +107,10 @@ export function VideoForm({
   video,
   channels: channelOptions,
 }: {
-  video?: typeof videos.$inferSelect & { categories?: string[] };
+  video?: Omit<
+    typeof videos.$inferSelect,
+    "thumbnailEmbedding" | "titleEmbedding" | "descriptionEmbedding"
+  > & { categories?: string[] };
   channels: Option[];
 }) {
   return (
@@ -140,8 +131,20 @@ export function VideoForm({
         options={channelOptions}
       />
       <TextField name="title" label="Title" defaultValue={video?.title} required />
-      <TextField name="views" label="Views" defaultValue={video?.views} required />
-      <TextField name="uploadedAgo" label="Uploaded" defaultValue={video?.uploadedAgo} required />
+      <TextField
+        name="viewCount"
+        label="Views"
+        type="number"
+        defaultValue={video?.viewCount ?? 0}
+        required
+      />
+      <TextField
+        name="uploadedAt"
+        label="Uploaded"
+        type="datetime-local"
+        defaultValue={video ? toDatetimeLocalValue(video.uploadedAt) : ""}
+        hint="Leave blank to use now"
+      />
       <TextField name="duration" label="Duration" defaultValue={video?.duration} required />
       <TextField name="thumbnail" label="Thumbnail URL" defaultValue={video?.thumbnail} required />
       <TextField
@@ -149,6 +152,12 @@ export function VideoForm({
         label="Thumbnail alt"
         defaultValue={video?.thumbnailAlt}
         required
+      />
+      <TextAreaField
+        name="description"
+        label="Description"
+        defaultValue={video?.description}
+        rows={3}
       />
       <TextAreaField
         name="script"
@@ -163,6 +172,7 @@ export function VideoForm({
       />
       <TextField name="overlay" label="Overlay" defaultValue={video?.overlay} />
       <CheckboxField name="live" label="Live" defaultChecked={video?.live} />
+      <CheckboxField name="isShort" label="Short" defaultChecked={video?.isShort} />
       <CategoryChecks selected={video?.categories} />
     </AdminForm>
   );

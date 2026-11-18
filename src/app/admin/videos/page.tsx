@@ -6,6 +6,7 @@ import { deleteVideo } from "@/app/admin/actions";
 import { DeleteButton } from "@/components/admin/admin-form";
 import { AdminTable, PageHeader, Pagination } from "@/components/admin/admin-table";
 import { listVideosPage, parsePage } from "@/lib/admin";
+import { formatViewLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Videos" };
 
@@ -17,7 +18,7 @@ async function VideosFromDb({ searchParams }: PageProps<"/admin/videos">) {
     <div>
       <PageHeader
         title="Videos"
-        description="Long-form videos on the home and watch pages."
+        description="Long-form videos and shorts in the catalog."
         actionHref="/admin/videos/new"
         actionLabel="Add video"
       />
@@ -25,9 +26,16 @@ async function VideosFromDb({ searchParams }: PageProps<"/admin/videos">) {
         {data.rows.map((video) => (
           <tr key={video.id}>
             <td className="px-4 py-3 font-mono text-xs">{video.id}</td>
-            <td className="px-4 py-3">{video.title}</td>
+            <td className="px-4 py-3">
+              {video.title}
+              {video.isShort ? (
+                <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                  Short
+                </span>
+              ) : null}
+            </td>
             <td className="px-4 py-3">{video.channelName}</td>
-            <td className="px-4 py-3">{video.views}</td>
+            <td className="px-4 py-3">{formatViewLabel(video.viewCount)}</td>
             <td className="px-4 py-3">{video.duration}</td>
             <td className="space-x-3 px-4 py-3 text-right">
               <Link href={`/admin/videos/${video.id}/edit`} className="text-[#ff2d87] hover:underline">
