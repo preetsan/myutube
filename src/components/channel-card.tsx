@@ -2,11 +2,12 @@ import Link from "next/link";
 
 import { AvatarImage } from "@/components/remote-image";
 import type { Channel } from "@/lib/catalog";
+import { formatSubscriberLabel, formatVideoLabel } from "@/lib/format";
 
 function statsLine(channel: Channel) {
-  const parts = [channel.subscribers];
-  if (channel.videos > 0) {
-    parts.push(channel.videoCount);
+  const parts = [formatSubscriberLabel(channel.subscriberCount)];
+  if (channel.videoCount > 0) {
+    parts.push(formatVideoLabel(channel.videoCount));
   }
   return parts.join(" • ");
 }
@@ -72,7 +73,7 @@ export function OwnedChannelCard({ channel }: { channel: Channel }) {
           {channel.name}
         </span>
         <span className="text-xs text-zinc-600 dark:text-zinc-400">
-          {channel.subscriberCount} Subscribers
+          {formatSubscriberLabel(channel.subscriberCount)}
         </span>
       </span>
     </Link>

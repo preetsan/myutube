@@ -1,7 +1,9 @@
 import Image from "next/image";
 
+import { isMediaSrc } from "@/lib/media";
+
 export function isHttpSrc(src: string) {
-  return src.startsWith("https://") || src.startsWith("http://");
+  return isMediaSrc(src);
 }
 
 export function AvatarImage({

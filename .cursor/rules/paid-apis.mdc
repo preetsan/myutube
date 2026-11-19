@@ -1,0 +1,23 @@
+---
+description: Paid APIs (fal, Seedance, Seedream) submit once, then only poll
+alwaysApply: true
+---
+
+# Paid APIs
+
+- Every shell command that can call fal (including `npm run db:showcase`, `db:showcase:shorts`, `db:seed:fal`, `db:mock:videos`, `db:mock:render`, and scripts under `scripts/seedance.mts` / `scripts/fal-images.mts`) must wait for the user to approve it. Do not auto-run those commands.
+- Submit a paid job **once**. Persist `request_id` in `.fal-jobs.json` before polling. A long wait means **poll that ID**, never `taskkill` + generate again.
+- Never resubmit, never set `FAL_SUBMIT=1`, and never POST to `fal.run` / `queue.fal.run` without asking first.
+- If `.fal-jobs.json` already has a `requestId` (or fal dashboard lists completed IDs), fetch/poll those. Do not generate replacements.
+- Keep `FAL_SUBMIT=0` unless the user explicitly enables one new paid clip.
+
+```text
+# ❌ BAD
+taskkill the hung showcase process
+npm run db:showcase          # new POST, new bill
+
+# ✅ GOOD
+leave the process (or resume poll only)
+read .fal-jobs.json requestId
+GET/POST queue.fal.run/.../requests/{id}/status
+```

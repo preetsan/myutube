@@ -25,14 +25,14 @@ function getConnectionString() {
 export const client = postgres(getConnectionString(), {
   prepare: false,
   ssl: "require",
-  max: 4,
+  max: 3,
   max_pipeline: 1,
   fetch_types: false,
   idle_timeout: 20,
   connect_timeout: 15,
   connection: {
-    statement_timeout: "15000",
+    statement_timeout: 8000,
   },
-});
+} as Parameters<typeof postgres>[1]);
 
 export const db = drizzle(client, { schema });

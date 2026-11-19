@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { formatCount, slugify } from "./cat-media.mts";
+import { slugify } from "./cat-media.mts";
 import { catalogEmail, CURRENT_USER_ID } from "../src/lib/constants.ts";
 import { client, db } from "./db.mts";
+import { saveRemoteFile } from "./local-media.mts";
 import { channels, users } from "../src/lib/schema.ts";
 
 const FAL_URL = "https://fal.run/openrouter/router";
@@ -104,8 +105,13 @@ async function updateCurrentUserAvatar() {
   if (!user) {
     throw new Error(`Logged-in user ${CURRENT_USER_ID} is not in the database`);
   }
-  const avatar = await generateAvatar(
-    `Square 1:1 profile photo of ${user.name} (${user.handle}), a cat-channel creator, face or upper body centered, simple background, photorealistic, no text, no logos, no watermark.`,
+  const avatar = await saveRemoteFile(
+    await generateAvatar(
+      `Square 1:1 profile photo of ${user.name} (${user.handle}), a cat-channel creator, face or upper body centered, simple background, photorealistic, no text, no logos, no watermark.`,
+    ),
+    "avatars",
+    CURRENT_USER_ID,
+    "jpg",
   );
   await db.update(users).set({ avatar }).where(eq(users.id, CURRENT_USER_ID));
   const owned = await db
@@ -238,8 +244,13 @@ const catalog = await falGenerate(count);
 const userIds = new Set<string>();
 const userRows = [];
 for (const user of catalog.users.slice(0, count)) {
-  const avatar = await generateAvatar(user.avatarPrompt.trim());
   const id = uniqueId(user.id, userIds);
+  const avatar = await saveRemoteFile(
+    await generateAvatar(user.avatarPrompt.trim()),
+    "avatars",
+    id,
+    "jpg",
+  );
   userRows.push({
     id,
     name: user.name.trim(),
@@ -268,10 +279,8 @@ const channelRows = catalog.channels
       avatar: userRows.find((user) => user.id === ownerId)?.avatar ?? "",
       banner: "",
       tagline: channel.tagline.trim(),
-      subscribers: `${formatCount(subscriberCount)} subscribers`,
       subscriberCount,
-      videoCount: "0 videos",
-      videos: 0,
+      videoCount: 0,
       lastUploadDays: 1,
       verified: Boolean(channel.verified),
       live: Boolean(channel.live),

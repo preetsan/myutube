@@ -6,6 +6,7 @@ import { deleteChannel } from "@/app/admin/actions";
 import { DeleteButton } from "@/components/admin/admin-form";
 import { AdminTable, PageHeader, Pagination } from "@/components/admin/admin-table";
 import { listChannelsPage, parsePage } from "@/lib/admin";
+import { formatSubscriberLabel, formatVideoLabel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Channels" };
 
@@ -27,8 +28,8 @@ async function ChannelsFromDb({ searchParams }: PageProps<"/admin/channels">) {
             <td className="px-4 py-3 font-mono text-xs">{channel.id}</td>
             <td className="px-4 py-3">{channel.name}</td>
             <td className="px-4 py-3 font-mono text-xs">{channel.ownerId}</td>
-            <td className="px-4 py-3">{channel.subscribers}</td>
-            <td className="px-4 py-3">{channel.videoCount}</td>
+            <td className="px-4 py-3">{formatSubscriberLabel(channel.subscriberCount)}</td>
+            <td className="px-4 py-3">{formatVideoLabel(channel.videoCount)}</td>
             <td className="space-x-3 px-4 py-3 text-right">
               <Link
                 href={`/admin/channels/${channel.id}/edit`}

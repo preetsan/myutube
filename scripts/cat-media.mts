@@ -21,19 +21,7 @@ export function unsplash(photoId: string, size: string) {
   return `https://images.unsplash.com/${photoId}?auto=format&fit=crop&${size}&q=80`;
 }
 
-export function formatCount(n: number) {
-  if (n >= 1_000_000) {
-    const value = n / 1_000_000;
-    const text = value >= 10 ? value.toFixed(0) : value.toFixed(1).replace(/\.0$/, "");
-    return `${text}M`;
-  }
-  if (n >= 1_000) {
-    const value = n / 1_000;
-    const text = value >= 10 ? value.toFixed(0) : value.toFixed(1).replace(/\.0$/, "");
-    return `${text}K`;
-  }
-  return String(n);
-}
+export { formatCount } from "../src/lib/format.ts";
 
 export function slugify(value: string) {
   return value

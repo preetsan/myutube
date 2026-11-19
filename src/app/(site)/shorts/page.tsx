@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ShortsPage() {
-  const [shorts, channels] = await Promise.all([listShorts(), listChannels()]);
+  const channels = await listChannels();
+  const shorts = await listShorts();
   return <ShortsFeed shorts={shorts} channels={channels} />;
 }

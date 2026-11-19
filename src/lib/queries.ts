@@ -98,7 +98,7 @@ export const getViewerId = cache(async () => {
   return session?.user.id ?? CURRENT_USER_ID;
 });
 
-export async function getCurrentUser(): Promise<CurrentUser> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const session = await getAuthSession();
   const id = session?.user.id ?? CURRENT_USER_ID;
   const [row] = await db
@@ -121,14 +121,16 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     signedIn: Boolean(session),
     admin: Boolean(session) && Boolean(row?.admin),
   };
-}
+});
 
-export async function getSidebarChannels() {
+export const getSidebarChannels = cache(async () => {
   const viewerId = await getViewerId();
-  const [subscribed, rows] = await Promise.all([
-    subscribedIdsFor(viewerId),
-    db.select().from(channels).orderBy(desc(channels.subscriberCount)).limit(16),
-  ]);
+  const subscribed = await subscribedIdsFor(viewerId);
+  const rows = await db
+    .select()
+    .from(channels)
+    .orderBy(desc(channels.subscriberCount))
+    .limit(16);
   const followed = rows.filter((row) => subscribed.has(row.id));
   const rest = rows.filter((row) => !subscribed.has(row.id));
   return [...followed, ...rest].slice(0, 7).map((row) =>
@@ -137,7 +139,7 @@ export async function getSidebarChannels() {
       owned: row.ownerId === viewerId,
     }),
   );
-}
+});
 
 export async function listChannelIds() {
   const rows = await db.select({ id: channels.id }).from(channels);
@@ -160,7 +162,7 @@ export async function listShortIds() {
   return rows.map((row) => row.id);
 }
 
-export async function listChannels() {
+export const listChannels = cache(async () => {
   const viewerId = await getViewerId();
   const subscribed = await subscribedIdsFor(viewerId);
   const rows = await db.select().from(channels).orderBy(asc(channels.name));
@@ -170,7 +172,7 @@ export async function listChannels() {
       owned: row.ownerId === viewerId,
     }),
   );
-}
+});
 
 export const getChannelById = cache(async (id: string) => {
   const [row] = await db.select().from(channels).where(eq(channels.id, id)).limit(1);
@@ -195,22 +197,22 @@ async function mapVideos(
   return rows.map((row) => toVideo(row, cats.get(row.id) ?? []));
 }
 
-export async function listVideos(): Promise<Video[]> {
+export const listVideos = cache(async (): Promise<Video[]> => {
   const rows = await db
     .select(videoContentColumns())
     .from(videos)
     .where(eq(videos.isShort, false));
   return mapVideos(rows);
-}
+});
 
-export async function listShorts(): Promise<Video[]> {
+export const listShorts = cache(async (): Promise<Video[]> => {
   const rows = await db
     .select(videoContentColumns())
     .from(videos)
     .where(eq(videos.isShort, true))
     .orderBy(desc(videos.uploadedAt));
   return mapVideos(rows);
-}
+});
 
 function likeContains(value: string) {
   return `%${value.replace(/[\\%_]/g, "\\$&")}%`;
@@ -310,8 +312,16 @@ export async function shortsForChannelId(channelId: string) {
 }
 
 function clipFacetDistance(
-  left: Pick<typeof videos.$inferSelect, "titleEmbedding" | "descriptionEmbedding" | "thumbnailEmbedding">,
-  right: Pick<typeof videos.$inferSelect, "titleEmbedding" | "descriptionEmbedding" | "thumbnailEmbedding">,
+  left: {
+    titleEmbedding: unknown;
+    descriptionEmbedding: unknown;
+    thumbnailEmbedding: unknown;
+  },
+  right: {
+    titleEmbedding: unknown;
+    descriptionEmbedding: unknown;
+    thumbnailEmbedding: unknown;
+  },
 ) {
   return sql<number>`least(
     ${left.titleEmbedding} <=> ${right.titleEmbedding},

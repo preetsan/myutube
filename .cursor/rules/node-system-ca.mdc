@@ -1,0 +1,10 @@
+---
+description: Node 24 TLS on this Windows machine needs --use-system-ca
+alwaysApply: true
+---
+
+# Node TLS
+
+`UNABLE_TO_VERIFY_LEAF_SIGNATURE` / `unable to verify the first certificate` on `fetch`, fal, R2, or Postgres SSL is the **Node 24 default CA list**, not a bad Cloudflare/Supabase cert.
+
+Always run Node scripts with `--use-system-ca` (see `package.json` `db:*` scripts). Never “fix” it by disabling TLS (`NODE_TLS_REJECT_UNAUTHORIZED=0`).

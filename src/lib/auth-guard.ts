@@ -3,16 +3,21 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users } from "@/lib/schema";
 
-export async function getAuthSession() {
-  return auth.api.getSession({
-    headers: await headers(),
-  });
-}
+export const getAuthSession = cache(async () => {
+  try {
+    return await auth.api.getSession({
+      headers: await headers(),
+    });
+  } catch {
+    return null;
+  }
+});
 
 export async function requireAdmin() {
   const session = await getAuthSession();

@@ -92,7 +92,10 @@ export const channels = pgTable(
     live: boolean("live").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("channels_owner_id_idx").on(table.ownerId)],
+  (table) => [
+    index("channels_owner_id_idx").on(table.ownerId),
+    index("channels_subscriber_count_idx").on(table.subscriberCount),
+  ],
 );
 
 export const videos = pgTable(

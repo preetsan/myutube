@@ -1,0 +1,57 @@
+[
+  {
+    "id": "little-jumper",
+    "title": "Little Jumper!",
+    "channelId": "kitty-corner",
+    "views": "3.2M",
+    "uploadedAgo": "2 weeks ago",
+    "duration": "0:15",
+    "thumbnail": "/media/catalog/photo-1595433707802-6b2626ef1c91.jpg",
+    "thumbnailAlt": "Kitten reaching up toward a toy",
+    "categories": ["Shorts", "Playtime", "Kittens"]
+  },
+  {
+    "id": "pure-happiness",
+    "title": "Pure Happiness",
+    "channelId": "happycatstv",
+    "views": "5.1M",
+    "uploadedAgo": "1 month ago",
+    "duration": "0:18",
+    "thumbnail": "/media/catalog/photo-1574158622682-e40e69881006.jpg",
+    "thumbnailAlt": "Happy orange cat looking up",
+    "categories": ["Shorts", "Adorable", "Funny Cats"]
+  },
+  {
+    "id": "peek-a-boo",
+    "title": "Peek-a-boo!",
+    "channelId": "cat-life-daily",
+    "views": "2.8M",
+    "uploadedAgo": "3 weeks ago",
+    "duration": "0:14",
+    "thumbnail": "/media/catalog/photo-1514888286974-6c03e2ca1dba.jpg",
+    "thumbnailAlt": "Cat peeking out of a cardboard box",
+    "categories": ["Shorts", "Funny Cats", "Playtime"]
+  },
+  {
+    "id": "flying-kitty",
+    "title": "Flying Kitty!",
+    "channelId": "whisker-world",
+    "views": "4.6M",
+    "uploadedAgo": "1 month ago",
+    "duration": "0:17",
+    "thumbnail": "/media/catalog/photo-1519052537078-e6302a14975e.jpg",
+    "thumbnailAlt": "Cat leaping through the air",
+    "categories": ["Shorts", "Playtime"]
+  },
+  {
+    "id": "duck-cat",
+    "title": "Duck Cat!",
+    "channelId": "meow-planet",
+    "views": "3.9M",
+    "uploadedAgo": "2 months ago",
+    "duration": "0:16",
+    "thumbnail": "/media/catalog/photo-1543852786-1cf6624bdc87.jpg",
+    "thumbnailAlt": "Cat wearing a yellow hood",
+    "categories": ["Shorts", "Funny Cats", "Compilation"]
+  }
+]

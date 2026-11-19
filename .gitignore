@@ -17,6 +17,10 @@
 /.next/
 /out/
 
+# generated mock media (downloaded from fal / unsplash)
+/public/media/**
+!/public/media/.gitkeep
+
 # production
 /build
 
@@ -33,6 +37,9 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+
+# fal queue ids so a killed generate does not POST a second paid job
+.fal-jobs.json
 
 # vercel
 .vercel

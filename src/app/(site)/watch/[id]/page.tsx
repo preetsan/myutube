@@ -18,8 +18,12 @@ import {
 } from "@/lib/queries";
 
 export async function generateStaticParams() {
-  const ids = await listVideoIds();
-  return ids.map((id) => ({ id }));
+  try {
+    const ids = await listVideoIds();
+    return ids.map((id) => ({ id }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -69,10 +73,8 @@ async function WatchFromDb({ params }: PageProps<"/watch/[id]">) {
     redirect(`/shorts/${video.id}`);
   }
 
-  const [channel, comments] = await Promise.all([
-    getChannelById(video.channelId),
-    commentsForVideo(video.id),
-  ]);
+  const channel = await getChannelById(video.channelId);
+  const comments = await commentsForVideo(video.id);
 
   if (!channel) {
     return <WatchMissing />;

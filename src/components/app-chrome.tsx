@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 
 import {
   BellIcon,
@@ -12,7 +12,6 @@ import {
   HomeIcon,
   LikedIcon,
   MenuIcon,
-  MicIcon,
   PlayIcon,
   SearchIcon,
   ShortsIcon,
@@ -26,6 +25,17 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import type { Channel } from "@/lib/catalog";
 import { APP_NAME, FALLBACK_CURRENT_USER, type CurrentUser } from "@/lib/constants";
 
+const PRIMARY_NAV = [
+  { href: "/", label: "Home", icon: HomeIcon, match: "exact" as const },
+  { href: "/shorts", label: "Shorts", icon: ShortsIcon, match: "prefix" as const },
+  {
+    href: "/subscriptions",
+    label: "Subscriptions",
+    icon: SubscriptionsIcon,
+    match: "prefix" as const,
+  },
+] as const;
+
 const LIBRARY_NAV = [
   { href: "#you", label: "You", icon: YouIcon },
   { href: "#history", label: "History", icon: HistoryIcon },
@@ -33,55 +43,88 @@ const LIBRARY_NAV = [
   { href: "#liked", label: "Liked Videos", icon: LikedIcon },
 ] as const;
 
+function PrimaryNavLinks({
+  idleClass,
+  activeClass,
+  onNavigate,
+  pathname,
+}: {
+  idleClass: string;
+  activeClass: string;
+  onNavigate: () => void;
+  pathname?: string;
+}) {
+  return (
+    <>
+      {PRIMARY_NAV.map((item) => {
+        const current =
+          pathname != null &&
+          (item.match === "exact" ? pathname === item.href : pathname.startsWith(item.href));
+        return (
+          <Link
+            key={item.label}
+            href={item.href}
+            aria-current={current ? "page" : undefined}
+            className={`flex items-center gap-4 rounded-xl px-3 py-2.5 font-medium ${
+              current ? activeClass : idleClass
+            }`}
+            onClick={onNavigate}
+          >
+            <item.icon className="size-5" />
+            {item.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+function PrimaryNav({
+  idleClass,
+  activeClass,
+  onNavigate,
+}: {
+  idleClass: string;
+  activeClass: string;
+  onNavigate: () => void;
+}) {
+  const pathname = usePathname();
+  return (
+    <PrimaryNavLinks
+      idleClass={idleClass}
+      activeClass={activeClass}
+      onNavigate={onNavigate}
+      pathname={pathname}
+    />
+  );
+}
+
 export function AppChrome({
   children,
   sidebarChannels,
   currentUser = FALLBACK_CURRENT_USER,
+  desktopSearch,
+  mobileSearch,
 }: {
   children: React.ReactNode;
   sidebarChannels: Channel[];
   currentUser?: CurrentUser;
+  desktopSearch: ReactNode;
+  mobileSearch: ReactNode;
 }) {
-  const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showAllChannels, setShowAllChannels] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  const searchingChannels = pathname.startsWith("/subscriptions");
-  const searchPlaceholder = searchingChannels
-    ? "Search for channels..."
-    : "Search for cute cats, funny moments, and more...";
-  const searchAction = searchingChannels ? "/subscriptions" : "/";
-
   const visibleChannels = showAllChannels
     ? sidebarChannels
     : sidebarChannels.slice(0, 5);
-
-  const primaryNav = [
-    { href: "/", label: "Home", icon: HomeIcon, current: pathname === "/" },
-    {
-      href: "/shorts",
-      label: "Shorts",
-      icon: ShortsIcon,
-      current: pathname.startsWith("/shorts"),
-    },
-    {
-      href: "/subscriptions",
-      label: "Subscriptions",
-      icon: SubscriptionsIcon,
-      current: pathname.startsWith("/subscriptions"),
-    },
-  ];
 
   const t = {
     shell: "bg-background text-foreground",
     header: "border-zinc-200 bg-background dark:border-zinc-800",
     iconBtn:
       "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
-    searchWrap:
-      "border-zinc-200 bg-[#f8f8f8] focus-within:border-zinc-400 focus-within:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-500 dark:focus-within:bg-zinc-950",
-    searchInput:
-      "text-zinc-800 placeholder:text-zinc-400 dark:text-zinc-100 dark:placeholder:text-zinc-500",
     aside: "border-zinc-200 bg-background dark:border-zinc-800",
     navIdle:
       "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
@@ -115,47 +158,7 @@ export function AppChrome({
             </Link>
           </div>
 
-          <form
-            role="search"
-            action={searchAction}
-            className="mx-auto hidden w-full max-w-xl sm:flex"
-            onSubmit={(event) => {
-              if (!searchingChannels) {
-                event.preventDefault();
-              }
-            }}
-          >
-            <label className="sr-only" htmlFor="site-search">
-              {searchingChannels ? "Search channels" : "Search videos"}
-            </label>
-            <div
-              className={`flex w-full overflow-hidden rounded-full border ${t.searchWrap}`}
-            >
-              <span className="grid w-10 place-items-center text-zinc-500">
-                <SearchIcon className="size-4" />
-              </span>
-              <input
-                id="site-search"
-                name="q"
-                type="search"
-                placeholder={searchPlaceholder}
-                className={`h-10 min-w-0 flex-1 bg-transparent pr-2 text-sm outline-none ${t.searchInput}`}
-              />
-              {searchingChannels ? (
-                <span className="grid w-12 place-items-center text-zinc-500">
-                  <MicIcon className="size-5" />
-                </span>
-              ) : (
-                <button
-                  type="submit"
-                  className="grid w-12 place-items-center text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200"
-                  aria-label="Search"
-                >
-                  <SearchIcon className="size-5" />
-                </button>
-              )}
-            </div>
-          </form>
+          {desktopSearch}
 
           <div className="flex shrink-0 items-center justify-end gap-1">
             <button
@@ -217,38 +220,7 @@ export function AppChrome({
             )}
           </div>
         </div>
-        {mobileSearchOpen ? (
-          <form
-            role="search"
-            action={searchAction}
-            className={`border-t px-3 py-2 sm:hidden ${t.divider}`}
-            onSubmit={(event) => {
-              if (!searchingChannels) {
-                event.preventDefault();
-              }
-            }}
-          >
-            <label className="sr-only" htmlFor="site-search-mobile">
-              Search
-            </label>
-            <div className={`flex overflow-hidden rounded-full border ${t.searchWrap}`}>
-              <input
-                id="site-search-mobile"
-                name="q"
-                type="search"
-                placeholder={searchPlaceholder}
-                className={`h-10 min-w-0 flex-1 bg-transparent px-4 text-sm outline-none ${t.searchInput}`}
-              />
-              <button
-                type="submit"
-                className="grid w-12 place-items-center text-zinc-500"
-                aria-label="Search"
-              >
-                <SearchIcon className="size-5" />
-              </button>
-            </div>
-          </form>
-        ) : null}
+        {mobileSearchOpen ? mobileSearch : null}
       </header>
 
       <div className="flex min-h-0 flex-1">
@@ -267,20 +239,21 @@ export function AppChrome({
           }`}
         >
           <nav className="flex flex-col gap-1 px-3 py-4 text-sm">
-            {primaryNav.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                aria-current={item.current ? "page" : undefined}
-                className={`flex items-center gap-4 rounded-xl px-3 py-2.5 font-medium ${
-                  item.current ? t.navActive : t.navIdle
-                }`}
-                onClick={() => setSidebarOpen(false)}
-              >
-                <item.icon className="size-5" />
-                {item.label}
-              </Link>
-            ))}
+            <Suspense
+              fallback={
+                <PrimaryNavLinks
+                  idleClass={t.navIdle}
+                  activeClass={t.navActive}
+                  onNavigate={() => setSidebarOpen(false)}
+                />
+              }
+            >
+              <PrimaryNav
+                idleClass={t.navIdle}
+                activeClass={t.navActive}
+                onNavigate={() => setSidebarOpen(false)}
+              />
+            </Suspense>
 
             <div className={`my-2 border-t ${t.divider}`} />
 

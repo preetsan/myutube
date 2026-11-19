@@ -5,8 +5,12 @@ import { ShortsFeed } from "@/components/shorts-feed";
 import { getVideoById, listChannels, listShortIds, listShorts } from "@/lib/queries";
 
 export async function generateStaticParams() {
-  const ids = await listShortIds();
-  return ids.map((id) => ({ id }));
+  try {
+    const ids = await listShortIds();
+    return ids.map((id) => ({ id }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -27,11 +31,9 @@ export default async function ShortsClipPage({
   params,
 }: PageProps<"/shorts/[id]">) {
   const { id } = await params;
-  const [short, shorts, channels] = await Promise.all([
-    getVideoById(id),
-    listShorts(),
-    listChannels(),
-  ]);
+  const short = await getVideoById(id);
+  const channels = await listChannels();
+  const shorts = await listShorts();
 
   if (!short?.isShort) {
     return (

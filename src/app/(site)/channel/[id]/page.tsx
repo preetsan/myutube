@@ -12,8 +12,12 @@ import {
 } from "@/lib/queries";
 
 export async function generateStaticParams() {
-  const ids = await listChannelIds();
-  return ids.map((id) => ({ id }));
+  try {
+    const ids = await listChannelIds();
+    return ids.map((id) => ({ id }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
@@ -54,10 +58,8 @@ async function ChannelFromDb({ params }: PageProps<"/channel/[id]">) {
     );
   }
 
-  const [videos, shorts] = await Promise.all([
-    videosForChannelId(channel.id),
-    shortsForChannelId(channel.id),
-  ]);
+  const videos = await videosForChannelId(channel.id);
+  const shorts = await shortsForChannelId(channel.id);
 
   return <ChannelProfile channel={channel} videos={videos} shorts={shorts} />;
 }

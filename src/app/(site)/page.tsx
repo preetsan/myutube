@@ -6,11 +6,9 @@ import { listChannels, listShorts, listVideos, searchVideos } from "@/lib/querie
 async function HomeFromDb({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.trim() : "";
-  const [videos, shorts, channels] = await Promise.all([
-    query ? searchVideos(query) : listVideos(),
-    query ? Promise.resolve([]) : listShorts(),
-    listChannels(),
-  ]);
+  const channels = await listChannels();
+  const videos = query ? await searchVideos(query) : await listVideos();
+  const shorts = query ? [] : await listShorts();
   return <HomeFeed videos={videos} shorts={shorts} channels={channels} query={query} />;
 }
 

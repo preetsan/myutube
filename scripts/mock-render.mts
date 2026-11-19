@@ -2,6 +2,7 @@ import { and, eq, ne } from "drizzle-orm";
 
 import { generateClip, SEEDANCE_MODEL } from "./seedance.mts";
 import { client, db } from "./db.mts";
+import { saveRemoteFile } from "./local-media.mts";
 import { videos } from "../src/lib/schema.ts";
 
 const argv = process.argv.slice(2);
@@ -36,12 +37,14 @@ console.log(
 
 const rendered = [];
 for (const row of queued) {
-  const sourceUrl = await generateClip(row.script.trim(), row.thumbnail);
+  const remoteClip = await generateClip(row.script.trim(), row.thumbnail, row.id);
+  const thumbnail = await saveRemoteFile(row.thumbnail, "thumbs", row.id, "jpg");
+  const sourceUrl = await saveRemoteFile(remoteClip, "videos", row.id, "mp4");
   await db
     .update(videos)
-    .set({ sourceUrl, duration: "0:06" })
+    .set({ thumbnail, sourceUrl, duration: "0:06" })
     .where(eq(videos.id, row.id));
-  rendered.push({ id: row.id, title: row.title, sourceUrl });
+  rendered.push({ id: row.id, title: row.title, thumbnail, sourceUrl });
 }
 
 console.log(JSON.stringify({ model: SEEDANCE_MODEL, rendered }));
